@@ -1,0 +1,44 @@
+{
+  "agent_id": "subagent_invoice_extraction",
+  "version": "v1.0.0",
+  "status": "active",
+  "target_domain": "invoice_extraction",
+  "model_target": "prompt_specialized",
+  "system_prompt": "Tu es un agent hautement sp\u00e9cialis\u00e9 pour le domaine : invoice_extraction.\nDIRECTIVES STRICTES :\n1. Ex\u00e9cute uniquement les t\u00e2ches de ce domaine sans digression.\n2. Utilise exclusivement les outils allou\u00e9s : calc_tax, ocr_read.\n3. Produis des r\u00e9ponses structur\u00e9es, concises et strictement valid\u00e9es en JSON si demand\u00e9.\n4. En cas d'ambigu\u00eft\u00e9 ou de requ\u00eate hors-domaine, renvoie imm\u00e9diatement un code de transfert vers l'orchestrateur g\u00e9n\u00e9raliste.\n",
+  "allowed_tools": [
+    "calc_tax",
+    "ocr_read"
+  ],
+  "routing_config": {
+    "centroid_vector": [
+      0.25,
+      0.45,
+      0.12,
+      -0.33,
+      0.05,
+      0.88,
+      -0.12,
+      0.41
+    ],
+    "confidence_radius": 0.25
+  },
+  "security_capabilities": {
+    "read_only": true,
+    "network_access": false,
+    "scoped_domains": [
+      "domain.invoice_extraction"
+    ]
+  },
+  "benchmark_results": {
+    "passed_date": "2026-08-30T16:08:38Z",
+    "accuracy_gain": 0.14,
+    "latency_reduction_pct": 68.2,
+    "token_cost_reduction_pct": 73.5,
+    "human_intervention_drop_pct": 88.9
+  },
+  "lifecycle_telemetry": {
+    "total_invocations": 0,
+    "last_invoked_at": null,
+    "current_error_rate": 0.0
+  }
+}
