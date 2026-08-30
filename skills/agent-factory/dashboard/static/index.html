@@ -62,6 +62,17 @@
       </div>
     </section>
 
+    <!-- Interactive Mesh Topology Canvas -->
+    <section class="card mesh-canvas-card">
+      <div class="panel-header">
+        <h2>🕸️ Topologie Réseau du Mesh en Temps Réel</h2>
+        <span class="badge badge-info" id="mesh-nodes-count">Orchestrateur Connecté</span>
+      </div>
+      <div class="canvas-wrapper">
+        <canvas id="mesh-canvas" width="1200" height="280"></canvas>
+      </div>
+    </section>
+
     <!-- Main Content Layout -->
     <div class="content-grid">
       <!-- Left Column: Active Sub-Agents & Clusters -->
@@ -73,7 +84,7 @@
             <span class="badge badge-success" id="badge-mesh-status">Mesh Opérationnel</span>
           </div>
           <div class="agents-list" id="agents-container">
-            <div class="empty-state">Chargement des sous-agents...</div>
+            <div class="empty-state">Aucun sous-agent actif (Prêt pour de vraies tâches).</div>
           </div>
         </div>
 
@@ -83,7 +94,7 @@
             <h2>📊 Clusters de Tâches & Candidats Spécialisation</h2>
           </div>
           <div class="clusters-list" id="clusters-container">
-            <div class="empty-state">Analyse de la télémétrie en cours...</div>
+            <div class="empty-state">En attente de logs de télémétrie réels...</div>
           </div>
         </div>
       </div>
@@ -92,11 +103,11 @@
       <div class="right-col">
         <div class="card panel test-panel">
           <div class="panel-header">
-            <h2>🧭 Simulateur de Routage Sémantique</h2>
+            <h2>🧭 Console d'Exécution & Routage Sémantique</h2>
           </div>
           <form id="routing-form">
             <label for="prompt-input">Entrer une tâche réelle à router :</label>
-            <textarea id="prompt-input" rows="4" placeholder="Saisissez la requête réelle à traiter par l'orchestrateur..."></textarea>
+            <textarea id="prompt-input" rows="4" placeholder="Saisissez la requête réelle à traiter par l'orchestrateur OpenClaw..."></textarea>
             <button type="submit" id="btn-submit-route" class="btn btn-primary full-width">
               Router et Exécuter
             </button>

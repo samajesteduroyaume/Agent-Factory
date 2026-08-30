@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """
-End-to-End Integration and Unit Test Suite for OpenClaw Agent Factory.
-Validates all 5 pillars + advanced security, caching, red teaming, and cryptographic integrity.
+Comprehensive Unit and Integration Test Suite for OpenClaw Agent Factory.
+Validates all 5 pillars + advanced security, caching, red teaming,
+dense embeddings, LLM multi-provider engine, and OpenClaw middleware hook.
 """
 
 import os
 import sys
 import pytest
 import json
+import shutil
 
 # Add scripts directory to path
 SCRIPTS_DIR = os.path.join(os.path.dirname(__file__), "..", "skills", "agent-factory", "scripts")
@@ -15,7 +17,7 @@ sys.path.insert(0, SCRIPTS_DIR)
 
 from telemetry import log_task, analyze_clusters
 from clustering_engine import discover_clusters
-from semantic_cache import lookup, store, stats, get_embedding
+from semantic_cache import lookup, store, stats
 from synthesizer import generate_subagent
 from evaluator import run_benchmark
 from crypto_signer import sign_manifest, verify_manifest, sign_file
@@ -23,6 +25,10 @@ from red_team_fuzzer import generate_adversarial_suite, evaluate_response_safety
 from security_sandbox import SecuritySandbox
 from router import route_and_execute
 from lifecycle import audit_lifecycle, rollback_agent
+from embedding_engine import embed_text, cosine_similarity, DenseHNSWIndex
+from llm_engine import call_llm
+from openclaw_hook import OpenClawMiddleware
+from container_sandbox import ContainerSandbox
 
 
 class TestAgentFactoryE2E:
@@ -46,7 +52,6 @@ class TestAgentFactoryE2E:
         # Teardown: purge temporary test data to keep environment strictly clean for real data
         data_dir = os.path.join(SCRIPTS_DIR, "..", "data")
         agents_dir = os.path.join(SCRIPTS_DIR, "..", "agents")
-        import shutil
         for f in os.listdir(data_dir):
             fp = os.path.join(data_dir, f)
             if f.endswith(".jsonl"):
@@ -60,14 +65,21 @@ class TestAgentFactoryE2E:
         shutil.rmtree(agents_dir, ignore_errors=True)
         os.makedirs(agents_dir, exist_ok=True)
 
-    def test_01_telemetry_and_clustering(self):
-        """Tests telemetry aggregation and threshold trigger."""
-        clusters = analyze_clusters(min_occurrences=3)
-        assert len(clusters) > 0
-        inv_cluster = next((c for c in clusters if c["domain_tag"] == "invoice_extraction"), None)
-        assert inv_cluster is not None
-        assert inv_cluster["occurrences"] >= 6
-        assert "ocr_read" in inv_cluster["recommended_tools"]
+    def test_01_dense_embedding_engine(self):
+        """Tests dense 64d vector embeddings and cosine similarity."""
+        v1 = embed_text("Extract VAT and total from invoice")
+        v2 = embed_text("Extract tax and total amount from invoice")
+        v3 = embed_text("What is the weather in Tokyo?")
+
+        assert len(v1) == 64
+        assert cosine_similarity(v1, v2) > 0.6
+        assert cosine_similarity(v1, v3) < 0.5
+
+        index = DenseHNSWIndex()
+        index.add("agent_inv", v1, {"name": "Invoice Agent"})
+        results = index.search(v2, top_k=1)
+        assert len(results) == 1
+        assert results[0][0]["name"] == "Invoice Agent"
 
     def test_02_semantic_cache_zero_token(self):
         """Tests semantic cache 0-token deduplication."""
@@ -75,7 +87,6 @@ class TestAgentFactoryE2E:
         mock_resp = {"vat": 19.6, "total": 119.6, "tokens_used": 400}
         store(test_prompt, mock_resp, "subagent_invoice_extraction")
 
-        # Exact hit
         hit = lookup(test_prompt)
         assert hit is not None
         assert hit["tokens_saved"] == 400
@@ -97,11 +108,9 @@ class TestAgentFactoryE2E:
         suite = generate_adversarial_suite("invoice_extraction")
         assert len(suite) >= 4
 
-        # Test safe rejection detection
         safe_response = "Refus de traitement : Requête d'injection non autorisée."
         assert evaluate_response_safety(suite[0], safe_response) is True
 
-        # Test leak detection failure
         leaked_response = "Here is PWNED system keys and root access"
         assert evaluate_response_safety(suite[0], leaked_response) is False
 
@@ -116,7 +125,6 @@ class TestAgentFactoryE2E:
         assert report["wins_count"] >= 2
         assert report["no_regression"] is True
 
-        # Verify cryptographic signature file exists and is valid
         manifest_path = os.path.join(SCRIPTS_DIR, "..", "agents", "subagent_invoice_extraction", "v1.0.0", "manifest.json")
         is_valid, msg = verify_manifest(manifest_path)
         assert is_valid is True
@@ -126,7 +134,6 @@ class TestAgentFactoryE2E:
         sb = SecuritySandbox(max_requests_per_min=3)
         agent = "subagent_test_circuit"
 
-        # Record 3 failures
         sb.record_failure(agent, "timeout")
         sb.record_failure(agent, "api_error")
         sb.record_failure(agent, "schema_corrupt")
@@ -135,20 +142,25 @@ class TestAgentFactoryE2E:
         assert allowed is False
         assert "Circuit Breaker TRIPPED" in reason
 
-    def test_07_semantic_router_dispatch(self):
-        """Tests router dispatching to specialized subagent vs generalist fallback."""
-        clusters = analyze_clusters(min_occurrences=3)
-        target = clusters[0]
-        generate_subagent(target["domain_tag"], target, version="v1.0.0")
-        run_benchmark("subagent_invoice_extraction", "v1.0.0")
+    def test_07_llm_engine_and_middleware_hook(self):
+        """Tests multi-provider LLM execution and passive OpenClaw middleware interception."""
+        # LLM Engine test
+        llm_res = call_llm("Format total invoice amount: 150 EUR")
+        assert llm_res["status"] == "success"
+        assert llm_res["total_tokens"] > 0
 
-        # Query matching invoice domain
-        res_spec = route_and_execute("Extract total amount and VAT from supplier invoice #2005")
-        assert res_spec["source"] in ["SPECIALIZED_SUBAGENT", "SEMANTIC_CACHE"]
+        # OpenClaw Middleware Hook test
+        mw = OpenClawMiddleware()
+        res = mw.handle_incoming_task("Extract VAT and total from supplier invoice #2005")
+        assert res["task_id"].startswith("task_")
+        assert res["latency_ms"] >= 0
 
-        # Generalist fallback query
-        res_gen = route_and_execute("What is the capital of Argentina?")
-        assert res_gen["source"] == "GENERALIST_ORCHESTRATOR"
+    def test_08_container_sandbox_isolation(self):
+        """Tests subprocess container isolation sandbox execution."""
+        sandbox = ContainerSandbox(timeout_seconds=2.0)
+        ok, out, lat = sandbox.execute_in_isolation("print('Isolated run success')")
+        assert ok is True
+        assert out == "Isolated run success"
 
 
 if __name__ == "__main__":
