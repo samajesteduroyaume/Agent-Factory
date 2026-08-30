@@ -140,8 +140,28 @@ class DashboardHTTPHandler(BaseHTTPRequestHandler):
         sys.stderr.write(f"[{time.strftime('%H:%M:%S')}] {format % args}\n")
 
 
+class ReusableHTTPServer(HTTPServer):
+    allow_reuse_address = True
+
+
 def run_server():
-    server = HTTPServer(("0.0.0.0", PORT), DashboardHTTPHandler)
+    global PORT
+    server = None
+    for attempt in range(5):
+        try:
+            server = ReusableHTTPServer(("0.0.0.0", PORT), DashboardHTTPHandler)
+            break
+        except OSError as e:
+            if e.errno == 48:
+                print(f"⚠️ Port {PORT} déjà occupé, tentative sur le port {PORT + 1}...")
+                PORT += 1
+            else:
+                raise e
+
+    if not server:
+        print("❌ Impossible de lier un port disponible.")
+        return
+
     print(f"\n🚀 Dashboard OpenClaw démarré avec succès !")
     print(f"👉 Accès Web : http://localhost:{PORT}")
     print(f"   (Appuyez sur Ctrl+C pour arrêter)\n")
