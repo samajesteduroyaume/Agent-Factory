@@ -1,0 +1,18 @@
+{
+  "subagent_test_circuit": {
+    "status": "OPEN",
+    "consecutive_failures": 6,
+    "requests_last_minute": [],
+    "tokens_last_minute": 0,
+    "last_tripped_at": 1788106774.693608
+  },
+  "subagent_invoice_extraction": {
+    "status": "CLOSED",
+    "consecutive_failures": 0,
+    "requests_last_minute": [
+      1788106774.695044
+    ],
+    "tokens_last_minute": 0,
+    "last_tripped_at": 0
+  }
+}

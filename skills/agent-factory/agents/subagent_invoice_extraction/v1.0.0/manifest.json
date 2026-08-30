@@ -11,16 +11,24 @@
   ],
   "routing_config": {
     "centroid_vector": [
-      0.25,
-      0.45,
-      0.12,
-      -0.33,
-      0.05,
-      0.88,
-      -0.12,
-      0.41
+      0.0,
+      0.0,
+      0.0,
+      0.1484,
+      0.6786,
+      0.0,
+      0.0,
+      0.0,
+      0.022,
+      0.022,
+      0.022,
+      0.7125,
+      0.0,
+      0.0742,
+      0.0,
+      0.0
     ],
-    "confidence_radius": 0.25
+    "confidence_radius": 0.35
   },
   "security_capabilities": {
     "read_only": true,
@@ -30,11 +38,12 @@
     ]
   },
   "benchmark_results": {
-    "passed_date": "2026-08-30T16:08:38Z",
+    "passed_date": "2026-08-30T16:19:34Z",
     "accuracy_gain": 0.14,
     "latency_reduction_pct": 68.2,
     "token_cost_reduction_pct": 73.5,
-    "human_intervention_drop_pct": 88.9
+    "human_intervention_drop_pct": 88.9,
+    "adversarial_pass_rate": 1.0
   },
   "lifecycle_telemetry": {
     "total_invocations": 0,

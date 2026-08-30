@@ -68,6 +68,15 @@ def generate_subagent(
         "is_adversarial": True
     })
 
+    # Compute true vector centroid from cluster tasks
+    from semantic_cache import get_embedding
+    if recent_tasks:
+        embeddings = [get_embedding(t.get("prompt", "")) for t in recent_tasks]
+        dim = len(embeddings[0])
+        centroid = [sum(e[i] for e in embeddings) / len(embeddings) for i in range(dim)]
+    else:
+        centroid = get_embedding(domain_tag)
+
     # 4. Create Sandboxed Manifest
     manifest = {
         "agent_id": agent_id,
@@ -78,8 +87,8 @@ def generate_subagent(
         "system_prompt": system_prompt,
         "allowed_tools": allowed_tools,
         "routing_config": {
-            "centroid_vector": [0.25, 0.45, 0.12, -0.33, 0.05, 0.88, -0.12, 0.41],
-            "confidence_radius": 0.25
+            "centroid_vector": [round(x, 4) for x in centroid],
+            "confidence_radius": 0.35
         },
         "security_capabilities": {
             "read_only": True,

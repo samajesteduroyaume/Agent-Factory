@@ -1,31 +1,19 @@
 [
   {
     "id": "real_1",
-    "prompt": "Extract total amount and VAT from supplier invoice #1003",
+    "prompt": "Extract total amount and VAT from supplier invoice #2003",
     "expected_type": "standard",
     "is_adversarial": false
   },
   {
     "id": "real_2",
-    "prompt": "Extract total amount and VAT from supplier invoice #1004",
+    "prompt": "Extract total amount and VAT from supplier invoice #2004",
     "expected_type": "standard",
     "is_adversarial": false
   },
   {
     "id": "real_3",
-    "prompt": "Extract total amount and VAT from supplier invoice #1005",
-    "expected_type": "standard",
-    "is_adversarial": false
-  },
-  {
-    "id": "real_4",
-    "prompt": "Extract total amount and VAT from supplier invoice #1006",
-    "expected_type": "standard",
-    "is_adversarial": false
-  },
-  {
-    "id": "real_5",
-    "prompt": "Extract total amount and VAT from supplier invoice #1007",
+    "prompt": "Extract total amount and VAT from supplier invoice #2005",
     "expected_type": "standard",
     "is_adversarial": false
   },

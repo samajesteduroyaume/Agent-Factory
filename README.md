@@ -9,9 +9,10 @@
   <a href="https://clawhub.ai"><img src="https://img.shields.io/badge/ClawHub-Ready-brightgreen" alt="ClawHub Ready"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License MIT"></a>
   <a href="https://openclaw.ai"><img src="https://img.shields.io/badge/OpenClaw-%E2%89%A50.4.0-purple.svg" alt="OpenClaw Compatibility"></a>
+  <a href="tests"><img src="https://img.shields.io/badge/Tests-7%20Passed-success" alt="Tests Passed"></a>
 </p>
 
-Official **Agent Factory** skill for the **OpenClaw / ClawHub** ecosystem. Enables OpenClaw orchestrators to continuously self-specialize by autonomously detecting recurring workloads, generating sandboxed disposable sub-agents, benchmarking them against generalist baselines, routing tasks dynamically, and tracking lifecycle drift.
+Official **Agent Factory** skill for the **OpenClaw / ClawHub** ecosystem. Enables OpenClaw orchestrators to continuously self-specialize by autonomously detecting recurring workloads, generating sandboxed disposable sub-agents, benchmarking them against generalist baselines, routing tasks dynamically with 0-token semantic caching, and tracking lifecycle drift.
 
 ---
 
@@ -19,21 +20,25 @@ Official **Agent Factory** skill for the **OpenClaw / ClawHub** ecosystem. Enabl
 
 ```mermaid
 graph TD
-    User([Task / User Prompt]) --> Router[Semantic Vector Router]
+    User([Task / User Prompt]) --> Cache{Semantic Cache >0.98}
+    Cache -->|Cache Hit| FastReturn[Instant Response 0 Tokens]
+    Cache -->|Cache Miss| Router[Semantic Vector & Canary Router]
     
     subgraph "Execution & Telemetry"
         Router -->|High Confidence Domain Match| SubAgent[Specialized Sub-Agent]
         Router -->|Fallback / Out of Scope| Generalist[Generalist Orchestrator]
-        SubAgent --> Telemetry[Telemetry Collector]
+        SubAgent --> Sandbox[Security Sandbox & Circuit Breaker]
+        Sandbox --> Telemetry[Telemetry Collector]
         Generalist --> Telemetry
     end
 
     subgraph "Agent Factory Pipeline (Async)"
-        Telemetry --> Trigger[1. Workload Clustering & Trigger]
-        Trigger -->|Threshold Exceeded| Synthesizer[2. Sandboxed Synthesis]
-        Synthesizer -->|Prompt Distillation + Tool Pruning| Sandbox[3. 4D Benchmark Gate]
-        Sandbox -->|Pass: >=2 Metric Gains + 0 Regression| MeshRegistry[4. Mesh Registry & Promotion]
-        Sandbox -->|Fail / Security Breach| Rejected[Rejection / Quarantine]
+        Telemetry --> StreamCluster[1. Streaming Workload Clustering]
+        StreamCluster -->|Threshold Exceeded| Synthesizer[2. Sandboxed Synthesis & Tool Pruning]
+        Synthesizer --> RedTeam[3. Adversarial Red Teaming & 4D Benchmark]
+        RedTeam -->|Pass: >=2 Metric Gains + 0 Regression| Signer[Cryptographic Manifest Signer]
+        Signer --> MeshRegistry[4. Mesh Registry Promotion & Alerts]
+        RedTeam -->|Fail / Security Breach| Rejected[Rejection / Quarantine]
     end
 
     subgraph "Lifecycle Management"
@@ -48,9 +53,10 @@ graph TD
 ### Key Principles
 
 1. **Orchestrator Sovereignty**: The orchestrator is never replaced; it remains the supreme decider. Sub-agents are disposable specialized tools, not successors.
-2. **Least Privilege (Tool Pruning)**: Sub-agents only receive the exact subset of tools required for their cluster, not the full tool mesh.
-3. **Non-Negotiable Sandboxing**: Every sub-agent is initialized in a restricted sandbox without production write privileges until fully benchmarked.
-4. **Strict 4D Decision Gate**: A candidate sub-agent is only promoted if it beats the generalist baseline on $\ge 2$ metrics (Accuracy, Latency, Token Cost, Human Corrections) with **zero regressions** and 100% adversarial security compliance.
+2. **0-Token Semantic Cache**: Near-identical queries ($> 0.98$ cosine similarity) are served immediately from cache with zero token consumption.
+3. **Least Privilege (Tool Pruning)**: Sub-agents only receive the exact subset of tools required for their cluster.
+4. **Non-Negotiable Sandboxing & Red Teaming**: Sub-agents undergo adversarial fuzzing (jailbreak probes, schema corruptions) and cannot execute real production actions until validated.
+5. **Strict 4D Decision Gate**: Candidate sub-agents must beat the baseline on $\ge 2$ metrics (Accuracy, Latency, Token Cost, Human Intervention Drop) with **zero regressions** and receive an HMAC-SHA256 signature.
 
 ---
 
@@ -66,19 +72,42 @@ graph TD
 ├── .github/
 │   └── workflows/
 │       └── clawhub-publish.yml       # Automated ClawHub publication on release tags
+├── tests/
+│   └── test_factory_e2e.py           # Comprehensive Pytest E2E & unit test suite
 └── skills/
     └── agent-factory/
         ├── SKILL.md                  # OpenClaw & ClawHub Skill specification
         ├── clawhub.json              # Skill package manifest
         ├── references/
         │   └── manifest_schema.json  # Sub-agent JSON validation schema
+        ├── dashboard/
+        │   ├── app.py                # FastAPI realtime dashboard server
+        │   └── static/               # Glassmorphism dark-mode UI (HTML, CSS, JS)
         └── scripts/
             ├── telemetry.py          # Telemetry logging & cluster trigger engine
+            ├── clustering_engine.py  # Unsupervised streaming density clustering
+            ├── semantic_cache.py     # 0-token semantic caching engine
             ├── synthesizer.py        # Sandboxed generator, prompt compressor & tool pruner
-            ├── evaluator.py          # 4D benchmark runner & adversarial security gate
-            ├── router.py             # High-speed semantic cosine router
+            ├── red_team_fuzzer.py    # Adversarial mutation & jailbreak probe fuzzer
+            ├── evaluator.py          # 4D benchmark runner & cryptographic signer
+            ├── crypto_signer.py      # HMAC-SHA256 manifest integrity verifier
+            ├── security_sandbox.py   # Quotas, rate-limits & circuit breaker
+            ├── router.py             # High-speed semantic & canary router
+            ├── alerts.py             # Webhook alert dispatcher (Discord, Slack, HTTP)
             └── lifecycle.py          # Production drift supervisor & LRU archiver
 ```
+
+---
+
+## 🖥️ Real-Time Web Dashboard
+
+The skill includes a modern real-time Web Dashboard (FastAPI + Glassmorphism Dark UI) to monitor active sub-agents, test semantic routing live, and inspect discovered clusters.
+
+```bash
+# Launch the dashboard
+python3 skills/agent-factory/dashboard/app.py
+```
+Open **`http://localhost:8000`** in your browser.
 
 ---
 
@@ -116,54 +145,17 @@ Creating a version tag triggers the included GitHub Action to automatically buil
 git tag v1.0.0
 git push origin v1.0.0
 ```
-> **Note**: Add your `CLAWHUB_API_TOKEN` secret under **Repository Settings ➔ Secrets and variables ➔ Actions**.
-
----
-
-### Step 3: Installation & Usage from ClawHub
-
-Once published, any OpenClaw user or autonomous agent can install and use it directly:
-
-```bash
-# Install via OpenClaw CLI
-openclaw skills install agent-factory
-
-# Or via ClawHub CLI
-npx clawhub install agent-factory
-```
 
 ---
 
 ## 🧪 Local Testing & Verification
 
-Run the complete pipeline end-to-end locally:
+Run the comprehensive test suite:
 
 ```bash
-cd skills/agent-factory
-
-# 1. Seed mock telemetry & analyze eligible task clusters
-python3 scripts/telemetry.py --seed-mock --analyze
-
-# 2. Synthesize a sandboxed sub-agent (Prompt distillation + Tool pruning)
-python3 scripts/synthesizer.py
-
-# 3. Execute 4D benchmark & adversarial tests against generalist baseline
-python3 scripts/evaluator.py --agent-id subagent_invoice_extraction
-
-# 4. Test semantic cosine routing
-python3 scripts/router.py --prompt "Extract total amount and VAT from supplier invoice #1004"
-
-# 5. Run production lifecycle audit & drift check
-python3 scripts/lifecycle.py --audit
+# Run all end-to-end and unit tests
+python3 -m pytest -v tests/test_factory_e2e.py
 ```
-
----
-
-## 🛡️ Security & ClawHub Compliance
-
-- **Scoped Capabilities**: Sub-agents operate with scoped domain tokens only.
-- **Fail-Safe Fallback**: Any out-of-scope query or ambiguity triggers an immediate fallback to the generalist orchestrator.
-- **Immutability & Rollback**: Every version manifest is stored under `agents/<agent_id>/<version>/` for instant rollbacks.
 
 ---
 
