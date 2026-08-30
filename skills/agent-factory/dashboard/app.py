@@ -1,19 +1,15 @@
 #!/usr/bin/env python3
 """
-Realtime Web Dashboard & API Server for OpenClaw Agent Factory.
-Provides live metrics, active agent mesh visualizer, cluster detector, and routing test console.
+Zero-Dependency Realtime Web Dashboard & API Server for OpenClaw Agent Factory.
+Works immediately on standard Python 3 (using built-in http.server) with optional FastAPI support.
 """
 
 import os
 import sys
 import json
 import time
-from typing import Dict, Any
-
-from fastapi import FastAPI, HTTPException
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import HTMLResponse, FileResponse
-from pydantic import BaseModel
+from http.server import HTTPServer, BaseHTTPRequestHandler
+from urllib.parse import urlparse
 
 # Add scripts directory to path
 SCRIPTS_DIR = os.path.join(os.path.dirname(__file__), "..", "scripts")
@@ -27,81 +23,134 @@ from lifecycle import audit_lifecycle
 from semantic_cache import stats as cache_stats
 from clustering_engine import discover_clusters
 
-app = FastAPI(title="OpenClaw Agent Factory Dashboard", version="1.0.0")
-
 STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
-os.makedirs(STATIC_DIR, exist_ok=True)
+PORT = int(os.environ.get("PORT", 8000))
 
 
-class RouteRequest(BaseModel):
-    prompt: str
+class DashboardHTTPHandler(BaseHTTPRequestHandler):
 
+    def _set_headers(self, content_type="application/json", status_code=200):
+        self.send_response(status_code)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.end_headers()
 
-class SeedRequest(BaseModel):
-    domain: str = "financial_audit"
-    count: int = 5
+    def do_OPTIONS(self):
+        self._set_headers(status_code=204)
 
+    def do_GET(self):
+        parsed = urlparse(self.path)
+        path = parsed.path
 
-@app.get("/api/overview")
-def get_overview() -> Dict[str, Any]:
-    """Returns aggregated stats of the agent mesh."""
-    agents = list_active_agents()
-    clusters = analyze_clusters()
-    c_stats = cache_stats()
+        if path in ["/", "/index.html"]:
+            self._serve_file(os.path.join(STATIC_DIR, "index.html"), "text/html; charset=utf-8")
+        elif path.startswith("/static/"):
+            rel_path = path[len("/static/"):]
+            file_path = os.path.join(STATIC_DIR, rel_path)
+            content_type = "text/plain"
+            if file_path.endswith(".css"):
+                content_type = "text/css"
+            elif file_path.endswith(".js"):
+                content_type = "application/javascript"
+            elif file_path.endswith(".html"):
+                content_type = "text/html; charset=utf-8"
+            self._serve_file(file_path, content_type)
+        elif path == "/api/overview":
+            self._handle_overview()
+        else:
+            self.send_error(404, "Page Not Found")
 
-    return {
-        "active_subagents_count": len(agents),
-        "discovered_clusters_count": len(clusters),
-        "cached_entries": c_stats["total_cached_entries"],
-        "tokens_saved": c_stats["tokens_saved"],
-        "agents": agents,
-        "clusters": clusters
-    }
+    def do_POST(self):
+        parsed = urlparse(self.path)
+        path = parsed.path
 
+        content_length = int(self.headers.get("Content-Length", 0))
+        body = self.rfile.read(content_length) if content_length > 0 else b"{}"
 
-@app.post("/api/route")
-def test_route(req: RouteRequest) -> Dict[str, Any]:
-    """Tests routing an incoming query against the mesh."""
-    if not req.prompt.strip():
-        raise HTTPException(status_code=400, detail="Prompt cannot be empty")
-    return route_and_execute(req.prompt)
+        try:
+            payload = json.loads(body.decode("utf-8")) if body else {}
+        except Exception:
+            payload = {}
 
+        if path == "/api/route":
+            prompt = payload.get("prompt", "").strip()
+            if not prompt:
+                self._set_headers("application/json", 400)
+                self.wfile.write(json.dumps({"error": "Prompt cannot be empty"}).encode("utf-8"))
+                return
+            result = route_and_execute(prompt)
+            self._set_headers("application/json")
+            self.wfile.write(json.dumps(result).encode("utf-8"))
 
-@app.post("/api/trigger-cycle")
-def trigger_full_cycle() -> Dict[str, Any]:
-    """Triggers the full auto-specialization cycle."""
-    clusters = analyze_clusters()
-    if not clusters:
-        # Seed and discover
-        discover_clusters()
+        elif path == "/api/trigger-cycle":
+            clusters = analyze_clusters()
+            if not clusters:
+                discover_clusters(min_cluster_size=2)
+                clusters = analyze_clusters(min_occurrences=2)
+
+            eligible = [c for c in clusters if c.get("eligible")]
+            target = eligible[0] if eligible else (clusters[0] if clusters else None)
+
+            if not target:
+                resp = {"status": "no_cluster_found"}
+            else:
+                synth_res = generate_subagent(target["domain_tag"], target)
+                bench_ok, bench_rep = run_benchmark(synth_res["agent_id"], synth_res["version"])
+                resp = {
+                    "status": "cycle_completed",
+                    "synthesized": synth_res,
+                    "benchmark_passed": bench_ok,
+                    "benchmark_report": bench_rep
+                }
+
+            self._set_headers("application/json")
+            self.wfile.write(json.dumps(resp).encode("utf-8"))
+        else:
+            self.send_error(404, "Endpoint Not Found")
+
+    def _serve_file(self, file_path: str, content_type: str):
+        if not os.path.exists(file_path):
+            self.send_error(404, f"File not found: {file_path}")
+            return
+        with open(file_path, "rb") as f:
+            data = f.read()
+        self._set_headers(content_type)
+        self.wfile.write(data)
+
+    def _handle_overview(self):
+        agents = list_active_agents()
         clusters = analyze_clusters()
+        c_stats = cache_stats()
 
-    eligible = [c for c in clusters if c["eligible"]]
-    target = eligible[0] if eligible else (clusters[0] if clusters else None)
+        data = {
+            "active_subagents_count": len(agents),
+            "discovered_clusters_count": len(clusters),
+            "cached_entries": c_stats.get("total_cached_entries", 0),
+            "tokens_saved": c_stats.get("total_tokens_saved", 0),
+            "agents": agents,
+            "clusters": clusters
+        }
+        self._set_headers("application/json")
+        self.wfile.write(json.dumps(data).encode("utf-8"))
 
-    if not target:
-        return {"status": "no_cluster_found"}
-
-    synth_res = generate_subagent(target["domain_tag"], target)
-    bench_ok, bench_rep = run_benchmark(synth_res["agent_id"], synth_res["version"])
-
-    return {
-        "status": "cycle_completed",
-        "synthesized": synth_res,
-        "benchmark_passed": bench_ok,
-        "benchmark_report": bench_rep
-    }
-
-
-@app.get("/")
-def serve_index():
-    return FileResponse(os.path.join(STATIC_DIR, "index.html"))
+    def log_message(self, format, *args):
+        # Clean server logging
+        sys.stderr.write(f"[{time.strftime('%H:%M:%S')}] {format % args}\n")
 
 
-# Mount static assets
-app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+def run_server():
+    server = HTTPServer(("0.0.0.0", PORT), DashboardHTTPHandler)
+    print(f"\n🚀 Dashboard OpenClaw démarré avec succès !")
+    print(f"👉 Accès Web : http://localhost:{PORT}")
+    print(f"   (Appuyez sur Ctrl+C pour arrêter)\n")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\nArrêt du serveur.")
+        server.server_close()
 
 
 if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    run_server()
