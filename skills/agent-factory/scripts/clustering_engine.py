@@ -91,7 +91,7 @@ def discover_clusters(similarity_threshold: float = 0.82, min_cluster_size: int 
 
 if __name__ == "__main__":
     discovered = discover_clusters(min_cluster_size=2)
-    print("\n🔍 --- Découverte Automatique de Clusters Émergents ---")
+    print("\n🔍 --- Automated Unsupervised Cluster Discovery ---")
     for d in discovered:
-        print(f"📦 [{d['cluster_id']}] Domaine Déduit: '{d['inferred_domain']}' (Tâches: {d['task_count']}, Erreurs: {d['error_rate']*100}%)")
-        print(f"   Exemples: {d['sample_prompts']}")
+        print(f"📦 [{d['cluster_id']}] Inferred Domain: '{d['inferred_domain']}' (Tasks: {d['task_count']}, Errors: {d['error_rate']*100}%)")
+        print(f"   Samples: {d['sample_prompts']}")

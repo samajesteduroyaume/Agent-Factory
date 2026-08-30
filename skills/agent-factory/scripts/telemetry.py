@@ -123,10 +123,10 @@ if __name__ == "__main__":
     init_storage()
     results = analyze_clusters()
     if not results:
-        print("ℹ️ Aucun cluster trouvé dans les logs réels. Traitez des tâches réelles pour alimenter la télémétrie.")
+        print("ℹ️ No clusters found in real telemetry logs. Process real tasks to generate telemetry.")
     else:
-        print("\n📊 --- Rapport de Télémétrie des Clusters ---")
+        print("\n📊 --- Telemetry Workload Cluster Report ---")
         for res in results:
-            status = "🚨 ÉLIGIBLE À LA CRÉATION" if res["eligible"] else "⏳ En observation"
-            print(f"- Domaine: {res['domain_tag']} | Occurrences: {res['occurrences']} | Score: {res['composite_score']} -> {status}")
-            print(f"  Outils recommandés: {res['recommended_tools']} | Erreurs: {res['error_rate']*100}% | Latence moy: {res['avg_latency_ms']}ms")
+            status = "🚨 ELIGIBLE FOR SPECIALIZATION" if res["eligible"] else "⏳ Monitoring"
+            print(f"- Domain: {res['domain_tag']} | Occurrences: {res['occurrences']} | Score: {res['composite_score']} -> {status}")
+            print(f"  Recommended Tools: {res['recommended_tools']} | Error Rate: {res['error_rate']*100}% | Avg Latency: {res['avg_latency_ms']}ms")

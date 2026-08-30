@@ -1,8 +1,8 @@
 document.addEventListener("DOMContentLoaded", () => {
   const statAgents = document.getElementById("stat-agents");
   const statClusters = document.getElementById("stat-clusters");
-  const statCache = document.getElementById("stat-cache");
   const statTokens = document.getElementById("stat-tokens");
+  const statSavings = document.getElementById("stat-savings");
   const agentsContainer = document.getElementById("agents-container");
   const clustersContainer = document.getElementById("clusters-container");
   const btnRefresh = document.getElementById("btn-refresh");
@@ -130,7 +130,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 11px Inter, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("⚡ ORCHESTRATEUR", centerX, centerY + 4);
+    ctx.fillText("⚡ ORCHESTRATOR", centerX, centerY + 4);
 
     // Animate Pulses / Particles
     particles.forEach((p, idx) => {
@@ -153,7 +153,7 @@ document.addEventListener("DOMContentLoaded", () => {
   async function loadOverview() {
     try {
       const res = await fetch("/api/overview");
-      if (!res.ok) throw new Error("Erreur réseau");
+      if (!res.ok) throw new Error("Network error");
       const data = await res.json();
 
       currentAgents = data.agents || [];
@@ -164,13 +164,12 @@ document.addEventListener("DOMContentLoaded", () => {
       statClusters.textContent = data.discovered_clusters_count;
       statTokens.textContent = data.tokens_saved.toLocaleString();
 
-      const statSavings = document.getElementById("stat-savings");
       if (statSavings && data.finops) {
-        statSavings.textContent = `${data.finops.total_euros_saved} € ($${data.finops.total_dollars_saved})`;
+        statSavings.textContent = `$${data.finops.total_dollars_saved} (${data.finops.total_euros_saved} €)`;
       }
 
       if (meshNodesCount) {
-        meshNodesCount.textContent = `Orchestrateur + ${currentAgents.length} Sous-Agent(s)`;
+        meshNodesCount.textContent = `Orchestrator + ${currentAgents.length} Sub-Agent(s)`;
       }
 
       // Render Agents
@@ -182,13 +181,13 @@ document.addEventListener("DOMContentLoaded", () => {
               <span class="badge badge-success">${a.version} • ${a.status}</span>
             </div>
             <div class="agent-meta">
-              <span>Domaine : <strong>${a.target_domain}</strong></span>
-              <span>Outils : ${a.allowed_tools.map(t => `<span class="tool-tag">${t}</span>`).join(" ")}</span>
+              <span>Domain: <strong>${a.target_domain}</strong></span>
+              <span>Tools: ${a.allowed_tools.map(t => `<span class="tool-tag">${t}</span>`).join(" ")}</span>
             </div>
           </div>
         `).join("");
       } else {
-        agentsContainer.innerHTML = `<div class="empty-state">Aucun sous-agent actif (Prêt pour de vraies tâches).</div>`;
+        agentsContainer.innerHTML = `<div class="empty-state">No active sub-agents yet (Ready for real production tasks).</div>`;
       }
 
       // Render Clusters
@@ -198,21 +197,21 @@ document.addEventListener("DOMContentLoaded", () => {
             <div class="agent-item-title">
               <span>🧬 ${c.domain_tag}</span>
               <span class="badge ${c.eligible ? 'badge-warning' : 'badge-info'}">
-                ${c.eligible ? 'ÉLIGIBLE SPÉCIALISATION' : 'EN OBSERVATION'}
+                ${c.eligible ? 'ELIGIBLE FOR FACTORY' : 'MONITORING'}
               </span>
             </div>
             <div class="agent-meta">
-              <span>Occurrences : ${c.occurrences}</span>
-              <span>Score : ${c.composite_score}</span>
-              <span>Erreurs : ${(c.error_rate * 100).toFixed(0)}%</span>
+              <span>Occurrences: ${c.occurrences}</span>
+              <span>Score: ${c.composite_score}</span>
+              <span>Errors: ${(c.error_rate * 100).toFixed(0)}%</span>
             </div>
           </div>
         `).join("");
       } else {
-        clustersContainer.innerHTML = `<div class="empty-state">En attente de logs de télémétrie réels...</div>`;
+        clustersContainer.innerHTML = `<div class="empty-state">Awaiting incoming telemetry logs...</div>`;
       }
     } catch (err) {
-      console.error("Erreur de chargement:", err);
+      console.error("Dashboard loading error:", err);
     }
   }
 
@@ -222,7 +221,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const prompt = promptInput.value.trim();
     if (!prompt) return;
 
-    // Trigger visual pulse on canvas
     if (canvas && currentAgents.length > 0) {
       const width = canvas.getBoundingClientRect().width;
       const height = canvas.getBoundingClientRect().height;
@@ -250,13 +248,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (data.source === "SEMANTIC_CACHE") {
         resultBadge.className = "badge badge-success";
-        resultBadge.textContent = "⚡ CACHE SÉMANTIQUE (0 TOKENS)";
+        resultBadge.textContent = "⚡ SEMANTIC CACHE (0 TOKENS)";
       } else if (data.source === "SPECIALIZED_SUBAGENT") {
         resultBadge.className = "badge badge-info";
-        resultBadge.textContent = `🤖 SOUS-AGENT : ${data.agent_id}`;
+        resultBadge.textContent = `🤖 SUB-AGENT: ${data.agent_id}`;
       } else {
         resultBadge.className = "badge badge-warning";
-        resultBadge.textContent = "🌐 ORCHESTRATEUR GÉNÉRALISTE";
+        resultBadge.textContent = "🌐 GENERALIST ORCHESTRATOR";
       }
 
       loadOverview();
@@ -268,17 +266,17 @@ document.addEventListener("DOMContentLoaded", () => {
   // Trigger factory cycle button
   btnTrigger.addEventListener("click", async () => {
     btnTrigger.disabled = true;
-    btnTrigger.innerHTML = `<span class="btn-icon">⏳</span> Exécution...`;
+    btnTrigger.innerHTML = `<span class="btn-icon">⏳</span> Synthesizing...`;
     try {
       const res = await fetch("/api/trigger-cycle", { method: "POST" });
       const result = await res.json();
-      alert(`Cycle terminé !\nStatut: ${result.status}\nSous-agent: ${result.synthesized?.agent_id || 'Aucun nouveau candidat éligible'}`);
+      alert(`Factory Cycle Completed!\nStatus: ${result.status}\nSub-Agent: ${result.synthesized?.agent_id || 'No eligible candidate cluster'}`);
       loadOverview();
     } catch (err) {
-      alert("Erreur lors de l'exécution du cycle");
+      alert("Error executing factory cycle");
     } finally {
       btnTrigger.disabled = false;
-      btnTrigger.innerHTML = `<span class="btn-icon">⚡</span> Déclencher Cycle Usine`;
+      btnTrigger.innerHTML = `<span class="btn-icon">⚡</span> Trigger Factory Cycle`;
     }
   });
 

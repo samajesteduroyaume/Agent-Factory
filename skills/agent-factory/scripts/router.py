@@ -157,5 +157,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     res = route_and_execute(args.prompt)
-    print("\n🧭 --- Résultat du Routage Avancé ---")
+    print("\n🧭 --- Semantic & Canary Routing Result ---")
     print(json.dumps(res, indent=2))

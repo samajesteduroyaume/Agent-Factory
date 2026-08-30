@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OpenClaw • Usine à Sous-Agents Enterprise Dashboard</title>
+  <title>OpenClaw • Agent Factory Enterprise Dashboard</title>
   <link rel="stylesheet" href="/static/style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,15 +17,15 @@
         <div class="logo-badge">⚡</div>
         <div>
           <h1>OpenClaw <span>Agent Factory Enterprise</span></h1>
-          <p class="subtitle">Mesh Multi-Agents Auto-Évolutif, DAG Orchestration & FinOps</p>
+          <p class="subtitle">Self-Evolving Multi-Agent Mesh, DAG Orchestration & FinOps</p>
         </div>
       </div>
       <div class="header-actions">
         <button id="btn-trigger-cycle" class="btn btn-primary">
-          <span class="btn-icon">⚡</span> Déclencher Cycle Usine
+          <span class="btn-icon">⚡</span> Trigger Factory Cycle
         </button>
         <button id="btn-refresh" class="btn btn-secondary">
-          <span class="btn-icon">🔄</span> Actualiser
+          <span class="btn-icon">🔄</span> Refresh
         </button>
       </div>
     </header>
@@ -35,29 +35,29 @@
       <div class="card stat-card">
         <div class="stat-icon icon-cyan">🤖</div>
         <div>
-          <div class="stat-label">Sous-Agents Actifs</div>
+          <div class="stat-label">Active Sub-Agents</div>
           <div class="stat-val" id="stat-agents">--</div>
         </div>
       </div>
       <div class="card stat-card">
         <div class="stat-icon icon-purple">🧬</div>
         <div>
-          <div class="stat-label">Clusters Détectés</div>
+          <div class="stat-label">Detected Clusters</div>
           <div class="stat-val" id="stat-clusters">--</div>
         </div>
       </div>
       <div class="card stat-card">
         <div class="stat-icon icon-green">⚡</div>
         <div>
-          <div class="stat-label">Tokens Économisés</div>
+          <div class="stat-label">Tokens Saved</div>
           <div class="stat-val" id="stat-tokens">--</div>
         </div>
       </div>
       <div class="card stat-card">
         <div class="stat-icon icon-gold">💰</div>
         <div>
-          <div class="stat-label">Économies FinOps (€ / $)</div>
-          <div class="stat-val" id="stat-savings">0.00 €</div>
+          <div class="stat-label">FinOps Savings ($ / €)</div>
+          <div class="stat-val" id="stat-savings">$0.00</div>
         </div>
       </div>
     </section>
@@ -65,8 +65,8 @@
     <!-- Interactive Mesh Topology Canvas -->
     <section class="card mesh-canvas-card">
       <div class="panel-header">
-        <h2>🕸️ Topologie Réseau du Mesh & Graphe en Direct</h2>
-        <span class="badge badge-info" id="mesh-nodes-count">Orchestrateur Prêt</span>
+        <h2>🕸️ Real-Time Mesh Network Topology & Graph</h2>
+        <span class="badge badge-info" id="mesh-nodes-count">Orchestrator Ready</span>
       </div>
       <div class="canvas-wrapper">
         <canvas id="mesh-canvas" width="1200" height="260"></canvas>
@@ -80,21 +80,21 @@
         <!-- Active Agents Mesh -->
         <div class="card panel">
           <div class="panel-header">
-            <h2>🛡️ Registre Mesh des Sous-Agents</h2>
-            <span class="badge badge-success" id="badge-mesh-status">Mesh Opérationnel</span>
+            <h2>🛡️ Active Sub-Agent Mesh Registry</h2>
+            <span class="badge badge-success" id="badge-mesh-status">Mesh Operational</span>
           </div>
           <div class="agents-list" id="agents-container">
-            <div class="empty-state">Aucun sous-agent actif (Prêt pour de vraies tâches).</div>
+            <div class="empty-state">No active sub-agents yet (Ready for real production tasks).</div>
           </div>
         </div>
 
         <!-- Detected Clusters -->
         <div class="card panel">
           <div class="panel-header">
-            <h2>📊 Clusters de Tâches & Candidats Spécialisation</h2>
+            <h2>📊 Workload Clusters & Specialization Candidates</h2>
           </div>
           <div class="clusters-list" id="clusters-container">
-            <div class="empty-state">En attente de logs de télémétrie réels...</div>
+            <div class="empty-state">Awaiting incoming telemetry logs...</div>
           </div>
         </div>
       </div>
@@ -103,13 +103,13 @@
       <div class="right-col">
         <div class="card panel test-panel">
           <div class="panel-header">
-            <h2>🧭 Console d'Exécution & Routage Sémantique</h2>
+            <h2>🧭 Execution Console & Semantic Routing</h2>
           </div>
           <form id="routing-form">
-            <label for="prompt-input">Entrer une tâche réelle à router :</label>
-            <textarea id="prompt-input" rows="4" placeholder="Saisissez la requête réelle à traiter par l'orchestrateur OpenClaw..."></textarea>
+            <label for="prompt-input">Enter a real task to route & execute:</label>
+            <textarea id="prompt-input" rows="4" placeholder="Enter task prompt for OpenClaw orchestrator..."></textarea>
             <button type="submit" id="btn-submit-route" class="btn btn-primary full-width">
-              Router et Exécuter
+              Route & Execute
             </button>
           </form>
 

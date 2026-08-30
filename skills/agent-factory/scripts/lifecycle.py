@@ -15,10 +15,10 @@ AGENTS_DIR = os.path.join(os.path.dirname(__file__), "..", "agents")
 def audit_lifecycle(max_idle_days: int = 30, max_error_rate: float = 0.15):
     """Audits all registered sub-agents for drift and inactivity."""
     if not os.path.exists(AGENTS_DIR):
-        print("Aucun agent enregistré.")
+        print("No agents registered.")
         return
 
-    print("\n🔍 --- Audit du Cycle de Vie des Sous-Agents ---")
+    print("\n🔍 --- Sub-Agent Production Lifecycle Audit ---")
 
     for agent_dir in os.listdir(AGENTS_DIR):
         agent_path = os.path.join(AGENTS_DIR, agent_dir)
@@ -43,20 +43,19 @@ def audit_lifecycle(max_idle_days: int = 30, max_error_rate: float = 0.15):
             if status == "active":
                 # Check Drift & Degradation
                 if error_rate > max_error_rate:
-                    print(f"⚠️ DÉVIATION DÉTECTÉE sur {agent_id} ({v}) : Taux d'erreur à {error_rate*100}% > {max_error_rate*100}%")
+                    print(f"⚠️ DRIFT DETECTED on {agent_id} ({v}): Error rate at {error_rate*100}% > {max_error_rate*100}%")
                     manifest["status"] = "paused"
                     manifest["lifecycle_telemetry"]["paused_reason"] = "concept_drift_detected"
                     with open(manifest_file, "w", encoding="utf-8") as out_f:
                         json.dump(manifest, out_f, indent=2)
-                    print(f"   -> Statut basculé en 'PAUSED'. Routage redirigé vers l'orchestrateur généraliste.")
+                    print(f"   -> Status switched to 'PAUSED'. Traffic rerouted to generalist orchestrator.")
 
                 # Check LRU Inactivity
                 elif invocations == 0:
-                    # Example check
-                    print(f"✅ {agent_id} ({v}) : Actif et conforme (Erreur: {error_rate*100}%, Appels: {invocations})")
+                    print(f"✅ {agent_id} ({v}): Active & Healthy (Error: {error_rate*100}%, Invocations: {invocations})")
 
             elif status in ["paused", "archived", "sandbox"]:
-                print(f"ℹ️ {agent_id} ({v}) : Statut '{status}'")
+                print(f"ℹ️ {agent_id} ({v}): Status '{status}'")
 
 
 def rollback_agent(agent_id: str, target_version: str):
@@ -64,7 +63,7 @@ def rollback_agent(agent_id: str, target_version: str):
     target_path = os.path.join(AGENTS_DIR, agent_id, target_version)
     manifest_file = os.path.join(target_path, "manifest.json")
     if not os.path.isfile(manifest_file):
-        print(f"❌ Version {target_version} introuvable pour {agent_id}")
+        print(f"❌ Version {target_version} not found for {agent_id}")
         return
 
     with open(manifest_file, "r", encoding="utf-8") as f:
@@ -74,7 +73,7 @@ def rollback_agent(agent_id: str, target_version: str):
     with open(manifest_file, "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=2)
 
-    print(f"🔄 Rollback effectué : {agent_id} réactivé en version {target_version}.")
+    print(f"🔄 Rollback completed: {agent_id} reactivated to version {target_version}.")
 
 
 if __name__ == "__main__":

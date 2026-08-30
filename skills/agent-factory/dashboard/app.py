@@ -186,22 +186,22 @@ def run_server():
             break
         except OSError as e:
             if e.errno == 48:
-                print(f"⚠️ Port {PORT} déjà occupé, tentative sur le port {PORT + 1}...")
+                print(f"⚠️ Port {PORT} in use, attempting on port {PORT + 1}...")
                 PORT += 1
             else:
                 raise e
 
     if not server:
-        print("❌ Impossible de lier un port disponible.")
+        print("❌ Could not bind to an available port.")
         return
 
-    print(f"\n🚀 Dashboard OpenClaw démarré avec succès !")
-    print(f"👉 Accès Web : http://localhost:{PORT}")
-    print(f"   (Appuyez sur Ctrl+C pour arrêter)\n")
+    print(f"\n🚀 OpenClaw Dashboard started successfully!")
+    print(f"👉 Web Access: http://localhost:{PORT}")
+    print(f"   (Press Ctrl+C to stop)\n")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\nArrêt du serveur.")
+        print("\nStopping server.")
         server.server_close()
 
 

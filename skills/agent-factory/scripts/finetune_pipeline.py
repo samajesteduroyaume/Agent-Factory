@@ -30,9 +30,9 @@ def build_sft_dataset(domain_tag: str, min_samples: int = 5) -> Tuple[bool, str,
             item = json.loads(line)
             if item.get("domain_tag") == domain_tag and not item.get("error_occurred"):
                 sft_entries.append({
-                    "instruction": f"Tu es un spécialiste du domaine {domain_tag}. Traite la requête de manière concise.",
+                    "instruction": f"You are a specialized agent for domain {domain_tag}. Process the request concisely and accurately.",
                     "input": item["prompt"],
-                    "output": f"Validation et exécution réussie pour {item['prompt']}"
+                    "output": f"Validation and successful execution for {item['prompt']}"
                 })
 
     if len(sft_entries) < min_samples:
@@ -63,8 +63,8 @@ def build_dpo_dataset(domain_tag: str) -> Tuple[bool, str, int]:
             if item.get("domain_tag") == domain_tag and item.get("human_corrected"):
                 dpo_entries.append({
                     "prompt": item["prompt"],
-                    "chosen": f"Réponse corrigée optimale pour {domain_tag}",
-                    "rejected": f"Réponse initiale imprécise contenant une erreur"
+                    "chosen": f"Optimal corrected response for {domain_tag}",
+                    "rejected": f"Initial imperfect response with errors"
                 })
 
     output_path = os.path.join(DATASETS_DIR, f"dpo_{domain_tag}.jsonl")

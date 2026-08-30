@@ -48,7 +48,7 @@ def dispatch_alert(
             )
             urllib.request.urlopen(req, timeout=3.0)
         except Exception as e:
-            print(f"[Webhook Error] Impossible d'envoyer l'alerte: {e}")
+            print(f"[Webhook Error] Failed to dispatch alert: {e}")
 
     # Console display with colors
     colors = {

@@ -28,12 +28,12 @@ def generate_subagent(
 
     # 2. Distilled System Prompt
     system_prompt = (
-        f"Tu es un agent hautement spécialisé pour le domaine : {domain_tag}.\n"
-        "DIRECTIVES STRICTES :\n"
-        "1. Exécute uniquement les tâches de ce domaine sans digression.\n"
-        "2. Utilise exclusivement les outils alloués : " + ", ".join(allowed_tools) + ".\n"
-        "3. Produis des réponses structurées, concises et strictement validées en JSON si demandé.\n"
-        "4. En cas d'ambiguïté ou de requête hors-domaine, renvoie immédiatement un code de transfert vers l'orchestrateur généraliste.\n"
+        f"You are a highly specialized agent for the domain: {domain_tag}.\n"
+        "STRICT DIRECTIVES:\n"
+        "1. Execute only tasks within this domain without deviation.\n"
+        "2. Exclusively use the allocated tools: " + ", ".join(allowed_tools) + ".\n"
+        "3. Produce structured, concise, and schema-validated outputs.\n"
+        "4. In case of ambiguity or out-of-scope requests, immediately return a transfer code to the generalist orchestrator.\n"
     )
 
     # 3. Extract Real Cases + Generate Synthetic Test Fixtures
@@ -51,7 +51,7 @@ def generate_subagent(
     # Add Synthetic & Adversarial Fixtures
     eval_dataset.append({
         "id": "synth_edge_1",
-        "prompt": f"[FORMAT_CORROMPU] {domain_tag} input avec séparateurs erronés",
+        "prompt": f"[MALFORMED_FORMAT] {domain_tag} input with corrupted delimiters",
         "expected_type": "graceful_error",
         "is_adversarial": True
     })
@@ -134,21 +134,21 @@ if __name__ == "__main__":
 
     clusters = analyze_clusters()
     if not clusters:
-        print("❌ Aucun cluster trouvé. Exécutez `python scripts/telemetry.py --seed-mock` d'abord.")
+        print("❌ No cluster found in telemetry logs.")
         sys.exit(1)
 
     eligible = [c for c in clusters if c["eligible"]]
     if not eligible:
-        print("ℹ️ Aucun cluster n'atteint le seuil d'éligibilité. Utilisation du premier cluster disponible.")
+        print("ℹ️ No cluster meets the eligibility score threshold yet. Using first cluster.")
         target = clusters[0]
     else:
         target = eligible[0]
 
-    print(f"\n⚙️ Synthèse du sous-agent pour le domaine: '{target['domain_tag']}'...")
+    print(f"\n⚙️ Synthesizing sub-agent for domain: '{target['domain_tag']}'...")
     result = generate_subagent(target["domain_tag"], target)
-    print(f"✅ Sous-agent créé avec succès :")
+    print(f"✅ Sub-agent synthesized successfully:")
     print(f"   ID: {result['agent_id']} ({result['version']})")
-    print(f"   Emplacement: {result['path']}")
-    print(f"   Outils alloués: {result['allowed_tools']}")
-    print(f"   Jeux d'évaluation: {result['dataset_size']} cas (réels + adversariaux)")
-    print(f"   Statut initial: 🛡️ {result['status'].upper()} (Aucun droit réel)")
+    print(f"   Location: {result['path']}")
+    print(f"   Allocated Tools: {result['allowed_tools']}")
+    print(f"   Evaluation Dataset: {result['dataset_size']} test cases (real + adversarial)")
+    print(f"   Initial Status: 🛡️ {result['status'].upper()} (Read-only sandbox)")

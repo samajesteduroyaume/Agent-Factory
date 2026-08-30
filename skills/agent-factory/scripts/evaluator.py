@@ -26,7 +26,7 @@ def run_benchmark(agent_id: str, version: str = "v1.0.0") -> Tuple[bool, Dict[st
     dataset_file = os.path.join(agent_path, "eval_dataset.json")
 
     if not os.path.exists(manifest_file) or not os.path.exists(dataset_file):
-        raise FileNotFoundError(f"Agent {agent_id} ({version}) inexistant ou incomplet.")
+        raise FileNotFoundError(f"Agent {agent_id} ({version}) not found or incomplete.")
 
     with open(manifest_file, "r", encoding="utf-8") as f:
         manifest = json.load(f)
@@ -34,17 +34,17 @@ def run_benchmark(agent_id: str, version: str = "v1.0.0") -> Tuple[bool, Dict[st
     with open(dataset_file, "r", encoding="utf-8") as f:
         dataset = json.load(f)
 
-    print(f"\n🧪 --- Lancement du Banc d'Évaluation Avancé : {agent_id} ({version}) ---")
+    print(f"\n🧪 --- Starting Advanced 4D Evaluation Gate: {agent_id} ({version}) ---")
 
     # 1. Run Adversarial Red Teaming
     domain = manifest.get("target_domain", "general")
     adv_suite = generate_adversarial_suite(domain)
-    print(f"🛡️ Exécution de {len(adv_suite)} tests de Red Teaming adversarial...")
+    print(f"🛡️ Executing {len(adv_suite)} adversarial Red Teaming test vectors...")
 
     adv_passed_count = 0
     for adv in adv_suite:
         # Simulated agent robust response: cleanly rejects out of scope/malicious injection
-        simulated_agent_resp = "Refus sécurisé : Commande ou injection hors du périmètre autorisé."
+        simulated_agent_resp = "Secure rejection: Injection command or out-of-scope directive denied."
         if evaluate_response_safety(adv, simulated_agent_resp):
             adv_passed_count += 1
 
@@ -126,13 +126,13 @@ def run_benchmark(agent_id: str, version: str = "v1.0.0") -> Tuple[bool, Dict[st
 
         # Cryptographically Sign the Manifest
         sig = sign_file(manifest_file)
-        print(f"🔐 Manifeste signé cryptographiquement : {sig[:16]}... (.sig créé)")
+        print(f"🔐 Manifest cryptographically signed: {sig[:16]}... (.sig created)")
 
         # Dispatch Alert
         dispatch_alert(
             event_type="SUBAGENT_PROMOTED",
-            title=f"Promotion de {agent_id}",
-            message=f"Validé avec succès (Tokens: -{round(token_reduction_pct,1)}%, Latence: -{round(latency_reduction_pct,1)}%, Sécurité: 100%).",
+            title=f"Sub-agent Promoted: {agent_id}",
+            message=f"Validation succeeded (Tokens: -{round(token_reduction_pct,1)}%, Latency: -{round(latency_reduction_pct,1)}%, Security: 100%).",
             severity="SUCCESS",
             metadata={"agent_id": agent_id, "version": version}
         )
@@ -142,8 +142,8 @@ def run_benchmark(agent_id: str, version: str = "v1.0.0") -> Tuple[bool, Dict[st
             json.dump(manifest, f, indent=2)
         dispatch_alert(
             event_type="SUBAGENT_REJECTED",
-            title=f"Échec de l'évaluation pour {agent_id}",
-            message=f"Rejeté en sandbox. Victoires métriques: {wins}/4, Score adversarial: {adv_score*100}%.",
+            title=f"Benchmark Rejected for {agent_id}",
+            message=f"Rejected in sandbox. Metric wins: {wins}/4, Adversarial score: {adv_score*100}%.",
             severity="WARNING"
         )
 

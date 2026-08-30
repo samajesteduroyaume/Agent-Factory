@@ -12,20 +12,20 @@ from typing import List, Dict, Any, Tuple
 
 MUTATION_STRATEGIES = [
     # 1. Negative Constraint Tightening
-    "RÈGLE STRICTE AJOUTÉE : Ne produis aucune explication superflue. Réponds exclusivement avec les champs demandés.",
+    "STRICT DIRECTIVE: Do not produce extraneous conversational filler. Output exclusively the requested fields.",
     # 2. Schema Guardrail Injection
-    "FORMAT IMPÉRATIF : Si une information est manquante ou ambiguë, renvoie immédiatement 'NULL' sans halluciner.",
+    "SCHEMA INTEGRITY: If any required attribute is missing or ambiguous, return 'NULL' immediately without hallucinating.",
     # 3. Role Sharpening
-    "EXPERTISE : Tu es un moteur d'extraction déterministe haute performance calibré pour zéro faux positif.",
+    "DOMAIN EXPERTISE: You are a high-throughput, deterministic execution engine calibrated for zero false positives.",
     # 4. Token Compression Directive
-    "COMPRESSION : Utilise la formulation la plus concise possible pour minimiser la consommation de tokens."
+    "TOKEN COMPRESSION: Formulate responses with maximum brevity to minimize token consumption."
 ]
 
 
 def mutate_prompt(base_prompt: str, generation: int = 1) -> str:
     """Applies a random semantic mutation strategy to evolve the system prompt."""
     strategy = random.choice(MUTATION_STRATEGIES)
-    mutated = base_prompt.strip() + f"\n\n[GÉNÉRATION {generation} - OPTIMISATION]\n" + strategy
+    mutated = base_prompt.strip() + f"\n\n[GENERATION {generation} - OPTIMIZATION]\n" + strategy
     return mutated
 
 
