@@ -28,8 +28,8 @@ from lifecycle import audit_lifecycle, rollback_agent
 class TestAgentFactoryE2E:
 
     @pytest.fixture(autouse=True)
-    def setup_environment(self):
-        """Prepares sample telemetry data for tests."""
+    def setup_and_teardown(self):
+        """Prepares isolated test telemetry data and cleans up afterwards."""
         for i in range(6):
             log_task(
                 task_id=f"test-inv-{i}",
@@ -42,6 +42,23 @@ class TestAgentFactoryE2E:
                 human_corrected=False,
                 tools_used=["ocr_read", "calc_tax"]
             )
+        yield
+        # Teardown: purge temporary test data to keep environment strictly clean for real data
+        data_dir = os.path.join(SCRIPTS_DIR, "..", "data")
+        agents_dir = os.path.join(SCRIPTS_DIR, "..", "agents")
+        import shutil
+        for f in os.listdir(data_dir):
+            fp = os.path.join(data_dir, f)
+            if f.endswith(".jsonl"):
+                open(fp, "w").close()
+            elif f == "semantic_cache.json":
+                with open(fp, "w") as out:
+                    out.write("[]")
+            elif f == "circuit_breakers.json":
+                with open(fp, "w") as out:
+                    out.write("{}")
+        shutil.rmtree(agents_dir, ignore_errors=True)
+        os.makedirs(agents_dir, exist_ok=True)
 
     def test_01_telemetry_and_clustering(self):
         """Tests telemetry aggregation and threshold trigger."""
@@ -90,6 +107,10 @@ class TestAgentFactoryE2E:
 
     def test_05_4d_benchmark_and_crypto_signature(self):
         """Tests 4D benchmark pass condition and cryptographic manifest signing."""
+        clusters = analyze_clusters(min_occurrences=3)
+        target = clusters[0]
+        generate_subagent(target["domain_tag"], target, version="v1.0.0")
+
         passed, report = run_benchmark("subagent_invoice_extraction", "v1.0.0")
         assert passed is True
         assert report["wins_count"] >= 2
@@ -116,6 +137,11 @@ class TestAgentFactoryE2E:
 
     def test_07_semantic_router_dispatch(self):
         """Tests router dispatching to specialized subagent vs generalist fallback."""
+        clusters = analyze_clusters(min_occurrences=3)
+        target = clusters[0]
+        generate_subagent(target["domain_tag"], target, version="v1.0.0")
+        run_benchmark("subagent_invoice_extraction", "v1.0.0")
+
         # Query matching invoice domain
         res_spec = route_and_execute("Extract total amount and VAT from supplier invoice #2005")
         assert res_spec["source"] in ["SPECIALIZED_SUBAGENT", "SEMANTIC_CACHE"]

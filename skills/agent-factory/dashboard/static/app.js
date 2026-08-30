@@ -70,13 +70,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // Chips click helper
-  document.querySelectorAll(".chip").forEach(btn => {
-    btn.addEventListener("click", () => {
-      promptInput.value = btn.getAttribute("data-text");
-    });
-  });
-
   // Routing test form submission
   routingForm.addEventListener("submit", async (e) => {
     e.preventDefault();

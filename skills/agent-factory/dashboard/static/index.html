@@ -95,15 +95,10 @@
             <h2>🧭 Simulateur de Routage Sémantique</h2>
           </div>
           <form id="routing-form">
-            <label for="prompt-input">Tester une tâche entrante :</label>
-            <textarea id="prompt-input" rows="3" placeholder="Ex: Extract VAT, supplier name and total amount from invoice #8092..."></textarea>
-            <div class="prompt-chips">
-              <button type="button" class="chip" data-text="Extract VAT and total from supplier invoice #402">Facture</button>
-              <button type="button" class="chip" data-text="Summarize git changelog commit history for release v2.0">Git</button>
-              <button type="button" class="chip" data-text="What is the distance between Paris and Tokyo?">Généraliste</button>
-            </div>
+            <label for="prompt-input">Entrer une tâche réelle à router :</label>
+            <textarea id="prompt-input" rows="4" placeholder="Saisissez la requête réelle à traiter par l'orchestrateur..."></textarea>
             <button type="submit" id="btn-submit-route" class="btn btn-primary full-width">
-              Tester le Routage & Résolution
+              Router et Exécuter
             </button>
           </form>
 

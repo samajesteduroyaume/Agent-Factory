@@ -18,6 +18,9 @@ def init_storage():
     os.makedirs(DATA_DIR, exist_ok=True)
 
 
+from semantic_cache import get_embedding
+
+
 def log_task(
     task_id: str,
     prompt: str,
@@ -27,10 +30,9 @@ def log_task(
     latency_ms: float,
     error_occurred: bool,
     human_corrected: bool,
-    tools_used: List[str],
-    synthetic_embedding: Optional[List[float]] = None
+    tools_used: List[str]
 ):
-    """Logs an executed task with performance metrics."""
+    """Logs a real executed task with accurate performance metrics."""
     init_storage()
     entry = {
         "timestamp": time.time(),
@@ -44,7 +46,7 @@ def log_task(
         "error_occurred": error_occurred,
         "human_corrected": human_corrected,
         "tools_used": tools_used,
-        "synthetic_embedding": synthetic_embedding or [0.1] * 8
+        "embedding": get_embedding(prompt)
     }
     with open(LOGS_FILE, "a", encoding="utf-8") as f:
         f.write(json.dumps(entry) + "\n")
@@ -58,7 +60,7 @@ def analyze_clusters(
     threshold: float = 50.0
 ) -> List[Dict[str, Any]]:
     """
-    Analyzes telemetry logs, groups by domain tag/cluster,
+    Analyzes telemetry logs from real tasks, groups by domain tag/cluster,
     and returns clusters meeting the specialization score threshold.
     """
     if not os.path.exists(LOGS_FILE):
@@ -116,41 +118,13 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description="Telemetry Engine")
     parser.add_argument("--analyze", action="store_true", help="Analyze clusters for specialization")
-    parser.add_argument("--seed-mock", action="store_true", help="Seed mock telemetry logs")
     args = parser.parse_args()
 
     init_storage()
-
-    if args.seed_mock:
-        # Seed mock recurring tasks (e.g. invoice extraction & git log parsing)
-        for i in range(8):
-            log_task(
-                task_id=f"inv-{i+1}",
-                prompt=f"Extract total amount and VAT from supplier invoice #{1000+i}",
-                domain_tag="invoice_extraction",
-                tokens_in=1200,
-                tokens_out=350,
-                latency_ms=1800.0 + (i * 50),
-                error_occurred=(i == 2),
-                human_corrected=(i == 3),
-                tools_used=["ocr_read", "calc_tax"]
-            )
-        for i in range(6):
-            log_task(
-                task_id=f"git-{i+1}",
-                prompt=f"Summarize git commit changelog for release v1.{i}",
-                domain_tag="git_changelog",
-                tokens_in=2500,
-                tokens_out=600,
-                latency_ms=2400.0,
-                error_occurred=False,
-                human_corrected=False,
-                tools_used=["run_command"]
-            )
-        print("✅ Mock telemetry seeded.")
-
-    if args.analyze or not args.seed_mock:
-        results = analyze_clusters()
+    results = analyze_clusters()
+    if not results:
+        print("ℹ️ Aucun cluster trouvé dans les logs réels. Traitez des tâches réelles pour alimenter la télémétrie.")
+    else:
         print("\n📊 --- Rapport de Télémétrie des Clusters ---")
         for res in results:
             status = "🚨 ÉLIGIBLE À LA CRÉATION" if res["eligible"] else "⏳ En observation"
