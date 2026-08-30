@@ -2,7 +2,7 @@
 name: agent-factory
 description: "Autonomous sub-agent factory for OpenClaw: recurring workload detection, sandboxed synthesis, 4D benchmark evaluation vs generalist baseline, dynamic vector routing, and lifecycle drift monitoring."
 version: "1.0.0"
-author: "Agency Core Team"
+author: "samajesteduroyaume"
 tags:
   - agent-factory
   - multi-agent
@@ -13,9 +13,6 @@ tags:
 metadata:
   openclaw:
     requires:
-      env:
-        - EMBEDDING_MODEL
-        - EVAL_JUDGE_MODEL
       tools:
         - read_file
         - write_file

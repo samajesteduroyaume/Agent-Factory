@@ -5,12 +5,12 @@
   "version": "1.0.0",
   "description": "Autonomous sub-agent factory for OpenClaw: recurring load detection, sandboxed synthesis, 4D adversarial benchmark evaluation, vector semantic routing, and continuous drift monitoring.",
   "author": {
-    "name": "Agency Core Team"
+    "name": "samajesteduroyaume"
   },
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/your-username/agency-openclaw-factory.git"
+    "url": "https://github.com/samajesteduroyaume/Agent-Factory.git"
   },
   "keywords": [
     "openclaw",
@@ -32,10 +32,6 @@
     "minVersion": "0.4.0",
     "requires": {
       "python": ">=3.9",
-      "env": [
-        "EMBEDDING_MODEL",
-        "EVAL_JUDGE_MODEL"
-      ],
       "tools": [
         "read_file",
         "write_file",
