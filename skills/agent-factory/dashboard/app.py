@@ -46,6 +46,9 @@ class DashboardHTTPHandler(BaseHTTPRequestHandler):
     def do_OPTIONS(self):
         self._set_headers(status_code=204)
 
+    def do_HEAD(self):
+        self.do_GET()
+
     def do_GET(self):
         parsed = urlparse(self.path)
         path = parsed.path
