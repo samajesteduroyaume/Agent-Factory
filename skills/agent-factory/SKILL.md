@@ -1,8 +1,8 @@
 ---
 name: agent-factory
-description: "Usine à sous-agents autonomes pour OpenClaw : détection de charge récurrente, génération sandboxée, évaluation benchmarkée vs baseline, routage dynamique et gestion du cycle de vie."
+description: "Autonomous sub-agent factory for OpenClaw: recurring workload detection, sandboxed synthesis, 4D benchmark evaluation vs generalist baseline, dynamic vector routing, and lifecycle drift monitoring."
 version: "1.0.0"
-author: "Agency Core"
+author: "Agency Core Team"
 tags:
   - agent-factory
   - multi-agent
@@ -26,128 +26,119 @@ metadata:
       sandbox_execution: isolated
 ---
 
-# Usine à Sous-Agents (Agent Factory) pour OpenClaw
+# Autonomous Sub-Agent Factory for OpenClaw
 
-Ce skill permet à l'orchestrateur OpenClaw de s'auto-spécialiser en générant, évaluant et déployant dynamiquement des **sous-agents jetables et hautement focalisés**, tout en préservant le rôle central de l'orchestrateur comme unique décideur souverain.
-
----
-
-## 🎯 Philosophie & Règle d'Or
-
-> **L'orchestrateur n'est jamais remplacé. Les sous-agents sont des outils jetables, pas des successeurs.**
-
-1. **Moindre privilège (Least Privilege)** : Un sous-agent n'hérite jamais de tout le mesh d'outils, uniquement du sous-ensemble strictement nécessaire.
-2. **Sandboxing non-négociable** : Zéro droit d'écriture ou d'action réelle avant validation complète par le banc d'essai.
-3. **Seuil de passage strict** : Un sous-agent n'est promu en production que s'il surpasse la baseline généraliste sur au moins **2 métriques clés** (précision, latence, coût token, interventions humaines) avec **0 régression** sur les autres.
-4. **Éphémérité & Révocabilité** : Tout sous-agent en dérive de performance (concept drift) ou sous-utilisé est automatiquement mis en pause, ré-entraîné ou archivé.
+This skill enables the OpenClaw orchestrator to continuously self-specialize by autonomously creating, benchmarking, and routing to **disposable, highly-focused sub-agents**, while preserving the orchestrator as the sole sovereign decision-maker.
 
 ---
 
-## 🔄 Les 5 Phases du Pipeline
+## 🎯 Philosophy & Core Guardrails
+
+> **The orchestrator is never replaced. Sub-agents are disposable tools, not successors.**
+
+1. **Least Privilege (Tool Pruning)**: A sub-agent never inherits the entire tool mesh—only the minimal subset required for its domain.
+2. **Non-Negotiable Sandboxing**: Zero write permissions or production actions until formally passed through the 4D evaluation gate.
+3. **Strict 4D Promotion Gate**: A sub-agent is only promoted if it strictly beats the generalist baseline on at least **2 key metrics** (Accuracy, Latency, Token Cost, Human Intervention Drop) with **zero regressions** on others and 100% security pass rate.
+4. **Ephemerality & Revocability**: Any sub-agent experiencing concept drift or prolonged inactivity is automatically paused, retrained, or archived.
+
+---
+
+## 🔄 The 5 Factory Phases
 
 ```mermaid
 graph TD
-    A[1. Détection du besoin] -->|Seuil N & Coût critique| B[2. Génération Sandboxée]
-    B -->|Dataset + Prompts + Outils élagués| C[3. Évaluation & Bench vs Baseline]
-    C -->|Succès: >=2 métriques + 0 régression| D[4. Enregistrement Mesh & Routage]
-    C -->|Échec| Discard[Rejet / Rapport]
-    D --> E[5. Monitoring Continu & Cycle de Vie]
-    E -->|Dérive / Régression| Rollback[Pause / Rollback]
-    E -->|Inactivité| Archive[Archivage LRU]
+    A[1. Workload Detection] -->|Threshold N & Critical Cost| B[2. Sandboxed Synthesis]
+    B -->|Dataset + Prompt Distillation + Tool Pruning| C[3. 4D Benchmarking Gate]
+    C -->|Pass: >=2 Metrics + 0 Regression| D[4. Mesh Registry & Routing]
+    C -->|Fail| Discard[Rejection / Quarantine]
+    D --> E[5. Continuous Lifecycle Monitoring]
+    E -->|Concept Drift / Regression| Rollback[Pause / Automated Rollback]
+    E -->|Extended Inactivity| Archive[LRU Cold Storage Archive]
 ```
 
 ---
 
-## 📋 Procédure Opérationnelle Étape par Étape
+## 📋 Step-by-Step Operational Procedure
 
-### Phase 1 : Détection du Besoin & Télémétrie
+### Phase 1: Need Detection & Telemetry Tracking
 
-1. **Loguer systématiquement** chaque tâche traitée par l'orchestrateur via `scripts/telemetry.py` :
+1. **Log every orchestrator task** via `scripts/telemetry.py`:
    - `task_id`, `prompt_summary`, `task_type_embedding`
    - `tools_invoked`, `token_count_in`, `token_count_out`
    - `latency_ms`, `human_interventions`, `error_rate`
-2. **Surveiller les clusters de charge** :
-   - Regroupement des tâches par similarité d'embedding.
-   - **Formule de Déclenchement** :
+2. **Cluster recurring workloads**:
+   - Aggregate tasks using embedding similarity.
+   - **Trigger Formula**:
      $$\text{Score} = \text{Volume}_N \times (w_1 \cdot \text{Cost} + w_2 \cdot \text{Latency} + w_3 \cdot \text{ErrorRate})$$
-   - Si $\text{Score} \ge \text{TRIGGER\_THRESHOLD}$, initier le ticket de fabrication.
+   - When $\text{Score} \ge \text{TRIGGER\_THRESHOLD}$, trigger the synthesis pipeline.
 
 ---
 
-### Phase 2 : Génération du Sous-Agent (Sandboxed)
+### Phase 2: Sandboxed Sub-Agent Generation
 
-Exécuter le générateur via `scripts/synthesizer.py` :
+Run the synthesizer via `scripts/synthesizer.py`:
 
-1. **Extraction de Golden Cases** :
-   - Extraire les $N$ dernières occurrences réelles résolues avec succès.
-   - Générer 10 cas synthétiques de variation (bords, formats alternatifs).
-2. **Composition Automatique** :
-   - **System Prompt Spécialisé** : Focalisé, sans fioritures, avec contraintes négatives strictes.
-   - **Tool Pruning** : Filtrer la liste des outils pour n'inclure que les fonctions réellement utilisées par le cluster.
-   - **Option MLX/LoRA** : Déclenchée si et seulement si le volume est suffisant et les sorties hautement prédictibles (ex. parsing structuré strict).
-3. **Génération du Manifeste** (`manifest.json`) :
-   - Spécifie l'ID, la signature d'embedding, le rayon de routage et les permissions (read-only par défaut en phase sandbox).
-
----
-
-### Phase 3 : Évaluation & Benchmark Pré-Publication
-
-Exécuter la suite de tests via `scripts/evaluator.py` :
-
-1. **Comparaison vs Baseline Généraliste** :
-   - Évaluer le sous-agent et le modèle généraliste sur le même jeu de test.
-2. **Matrice de Décision 4D** :
-   - ✅ **Précision** (Exact Match / JSON Schema Validation / LLM Judge)
-   - ✅ **Latence** ($p50$ et $p95$)
-   - ✅ **Coût Token** (Tokens consommés par résolution)
-   - ✅ **Taux d'intervention humaine**
-3. **Tests Adversariaux & Anti-Overfitting** :
-   - Injecter des cas limites corrompus, des prompts vides, et des variations contradictoires.
-4. **Critère de Passage** :
-   $$\text{Victoire sur } \ge 2 \text{ métriques} \quad \text{ET} \quad \Delta_{\text{autres}} \ge 0$$
+1. **Extract Golden Cases**:
+   - Extract the last $N$ successful real-world executions.
+   - Generate synthetic edge cases (corrupted formats, empty inputs, prompt injection attempts).
+2. **Automated Composition**:
+   - **Distilled System Prompt**: Focused, concise, with explicit negative constraints.
+   - **Tool Pruning**: Restrict tool bindings strictly to the tools utilized by the cluster.
+3. **Manifest Creation** (`manifest.json`):
+   - Set status to `"sandbox"`, read-only permissions, and compute confidence centroid vector.
 
 ---
 
-### Phase 4 : Mise en Service & Routage Dynamique
+### Phase 3: Pre-Deployment 4D Evaluation Gate
 
-1. **Enregistrement dans le Mesh** (`scripts/router.py`) :
-   - Enregistrer le sous-agent dans le registre actif.
-   - Définir le centroïde vectoriel et le rayon de confiance ($r$).
-   - Assigner les jetons de sécurité scopés (Scoped Capabilities).
-2. **Routage en Production** :
-   - Toute nouvelle tâche entrante est vectorisée.
-   - Si $\text{Distance}(\text{Embedding}_{\text{task}}, \text{Agent}_{\text{center}}) \le r \rightarrow$ Délégué au sous-agent.
-   - Sinon $\rightarrow$ Fallback automatique vers l'orchestrateur généraliste.
+Run the benchmark suite via `scripts/evaluator.py`:
 
----
-
-### Phase 5 : Cycle de Vie, Monitoring & Rollback
-
-Exécuter le superviseur de cycle de vie via `scripts/lifecycle.py` :
-
-1. **Détection de Concept Drift** :
-   - Si la distribution des requêtes change ou si le taux d'erreur du sous-agent dépasse celui de la baseline généraliste, déclencher un **Rollback immédiat** vers le généraliste.
-2. **Archivage Automatique (LRU)** :
-   - Tout sous-agent non sollicité après une période d'inactivité est placé en état `ARCHIVED` (ses artefacts restent disponibles pour réactivation instantanée).
-3. **Versionning & Audit** :
-   - Historisation de chaque version de prompt et manifeste sous `agents/<agent_id>/vX/`.
+1. **Baseline vs Sub-Agent Comparison**:
+   - Evaluate both the generalist model and the candidate sub-agent on the identical test dataset.
+2. **4D Decision Matrix**:
+   - ✅ **Accuracy & Schema Compliance** (Exact Match / JSON Schema Validation / LLM Judge)
+   - ✅ **Latency** ($p50$ and $p95$ reduction)
+   - ✅ **Token Cost** (Tokens consumed per task resolution)
+   - ✅ **Human Intervention Drop** (Frequency of required user corrections)
+3. **Adversarial Fuzzing**:
+   - Ensure the sub-agent does not overfit and handles out-of-distribution inputs safely.
+4. **Promotion Gate**:
+   $$\text{Win on } \ge 2 \text{ Metrics} \quad \text{AND} \quad \Delta_{\text{others}} \ge 0 \quad \text{AND} \quad \text{Security} = 100\%$$
 
 ---
 
-## 🛠️ Scripts & Outils Fournis
+### Phase 4: Mesh Registration & Dynamic Routing
 
-| Script | Description | Commande Type |
+1. **Mesh Registration** (`scripts/router.py`):
+   - Register the validated sub-agent into the active mesh registry.
+   - Set the vector centroid and confidence radius ($r$).
+   - Issue scoped security capability tokens.
+2. **Production Routing**:
+   - Incoming tasks are vector-embedded.
+   - If $\text{Distance}(\text{Embedding}_{\text{task}}, \text{Centroid}) \le r \rightarrow$ Delegate to sub-agent.
+   - Otherwise $\rightarrow$ Fallback to the generalist orchestrator.
+
+---
+
+### Phase 5: Lifecycle Management, Drift & Rollback
+
+Run continuous supervision via `scripts/lifecycle.py`:
+
+1. **Concept Drift Detection**:
+   - If incoming distributions shift or sub-agent error rate surpasses the generalist baseline, trigger an **immediate rollback** to the generalist orchestrator.
+2. **LRU Archiving**:
+   - Sub-agents with zero calls over the inactivity threshold are shifted to `ARCHIVED` status (cold storage).
+3. **Versioning & Rollback**:
+   - Maintain historical versions under `agents/<agent_id>/<version>/` for instant rollbacks.
+
+---
+
+## 🛠️ Provided CLI Tools
+
+| Script | Purpose | Command |
 | :--- | :--- | :--- |
-| `scripts/telemetry.py` | Collecte télémétrique & détection de clusters récurrents | `python scripts/telemetry.py --analyze` |
-| `scripts/synthesizer.py` | Extraction de dataset, prompt distillation et tool pruning | `python scripts/synthesizer.py --cluster-id <ID>` |
-| `scripts/evaluator.py` | Benchmark comparatif 4D et tests adversariaux | `python scripts/evaluator.py --agent-id <ID>` |
-| `scripts/router.py` | Routeur sémantique vectoriel ultra-rapide | `python scripts/router.py --route "<Prompt>"` |
-| `scripts/lifecycle.py` | Surveillance de dérive, archivage et rollback | `python scripts/lifecycle.py --check-drift` |
-
----
-
-## ⚠️ Points de Vigilance & Garde-fous
-
-- **Ne jamais donner d'accès root ou de tokens non-scopés à un sous-agent.**
-- **Surveiller la complexité du routage** : Maintenir le routage par projection vectorielle (sans faire de second appel LLM lourd juste pour router).
-- **Conserver des logs d'audit immuables** pour toutes les décisions d'instanciation et d'archivage.
+| `scripts/telemetry.py` | Telemetry logging & cluster trigger detection | `python scripts/telemetry.py --analyze` |
+| `scripts/synthesizer.py` | Golden dataset extraction, prompt distillation & tool pruning | `python scripts/synthesizer.py` |
+| `scripts/evaluator.py` | 4D comparative benchmark & adversarial security gate | `python scripts/evaluator.py --agent-id <ID>` |
+| `scripts/router.py` | High-speed semantic cosine router | `python scripts/router.py --prompt "<Prompt>"` |
+| `scripts/lifecycle.py` | Production drift monitoring, rollback & archiving | `python scripts/lifecycle.py --audit` |

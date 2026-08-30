@@ -1,130 +1,172 @@
-# 🏭 Usine à Sous-Agents pour OpenClaw (Agent Factory)
+# 🏭 Agent Factory for OpenClaw
 
-[![ClawHub](https://img.shields.io/badge/ClawHub-Ready-brightgreen)](https://clawhub.ai)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![OpenClaw Compatibility](https://img.shields.io/badge/OpenClaw-%E2%89%A50.4.0-purple.svg)](https://openclaw.ai)
+<p align="center">
+  <a href="README.md"><b>English</b></a> •
+  <a href="README.fr.md"><b>Français</b></a>
+</p>
 
-Ce repository héberge le skill officiel **Agent Factory** pour l'écosystème **OpenClaw / ClawHub**, prêt à être publié sur GitHub puis déployé sur **ClawHub**.
+<p align="center">
+  <a href="https://clawhub.ai"><img src="https://img.shields.io/badge/ClawHub-Ready-brightgreen" alt="ClawHub Ready"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License MIT"></a>
+  <a href="https://openclaw.ai"><img src="https://img.shields.io/badge/OpenClaw-%E2%89%A50.4.0-purple.svg" alt="OpenClaw Compatibility"></a>
+</p>
 
----
-
-## 🌟 Vue d'ensemble
-
-Le skill **Agent Factory** permet à l'orchestrateur OpenClaw de s'auto-spécialiser en continu :
-1. **Détection du besoin** : Télémétrie et détection automatique des clusters de tâches récurrentes coûteuses.
-2. **Génération sandboxée** : Distillation du prompt, réduction stricte aux seuls outils nécessaires (*tool pruning*) et isolation sans permissions réelles.
-3. **Banc d'évaluation 4D** : Comparatif vs baseline généraliste ($\ge 2$ métriques gagnantes, 0 régression) et passage obligatoire des tests adversariaux.
-4. **Mise en service & Routage** : Enregistrement dans le mesh OpenClaw et routage sémantique ultra-rapide par similarité cosinus.
-5. **Cycle de vie & Drift** : Surveillance continue, auto-pause/rollback en cas de dérive et archivage LRU.
+Official **Agent Factory** skill for the **OpenClaw / ClawHub** ecosystem. Enables OpenClaw orchestrators to continuously self-specialize by autonomously detecting recurring workloads, generating sandboxed disposable sub-agents, benchmarking them against generalist baselines, routing tasks dynamically, and tracking lifecycle drift.
 
 ---
 
-## 📁 Architecture du Dépôt
+## 🌟 Core Architecture & Pillars
+
+```mermaid
+graph TD
+    User([Task / User Prompt]) --> Router[Semantic Vector Router]
+    
+    subgraph "Execution & Telemetry"
+        Router -->|High Confidence Domain Match| SubAgent[Specialized Sub-Agent]
+        Router -->|Fallback / Out of Scope| Generalist[Generalist Orchestrator]
+        SubAgent --> Telemetry[Telemetry Collector]
+        Generalist --> Telemetry
+    end
+
+    subgraph "Agent Factory Pipeline (Async)"
+        Telemetry --> Trigger[1. Workload Clustering & Trigger]
+        Trigger -->|Threshold Exceeded| Synthesizer[2. Sandboxed Synthesis]
+        Synthesizer -->|Prompt Distillation + Tool Pruning| Sandbox[3. 4D Benchmark Gate]
+        Sandbox -->|Pass: >=2 Metric Gains + 0 Regression| MeshRegistry[4. Mesh Registry & Promotion]
+        Sandbox -->|Fail / Security Breach| Rejected[Rejection / Quarantine]
+    end
+
+    subgraph "Lifecycle Management"
+        Telemetry --> Lifecycle[5. Drift Monitor & LRU Archiver]
+        Lifecycle -->|Drift Detected| Rollback[Automated Pause / Rollback]
+        Lifecycle -->|Extended Inactivity| Archive[Cold Storage Archive]
+        Rollback --> MeshRegistry
+        Archive --> MeshRegistry
+    end
+```
+
+### Key Principles
+
+1. **Orchestrator Sovereignty**: The orchestrator is never replaced; it remains the supreme decider. Sub-agents are disposable specialized tools, not successors.
+2. **Least Privilege (Tool Pruning)**: Sub-agents only receive the exact subset of tools required for their cluster, not the full tool mesh.
+3. **Non-Negotiable Sandboxing**: Every sub-agent is initialized in a restricted sandbox without production write privileges until fully benchmarked.
+4. **Strict 4D Decision Gate**: A candidate sub-agent is only promoted if it beats the generalist baseline on $\ge 2$ metrics (Accuracy, Latency, Token Cost, Human Corrections) with **zero regressions** and 100% adversarial security compliance.
+
+---
+
+## 📁 Repository Structure
 
 ```text
 .
-├── clawhub.json                      # Manifeste de publication ClawHub (racine)
-├── LICENSE                           # Licence open-source MIT
-├── README.md                         # Documentation & guide de publication
-├── .gitignore                        # Exclusion des fichiers temporaires & télémétrie locale
+├── clawhub.json                      # ClawHub registry root manifest
+├── LICENSE                           # MIT License
+├── README.md                         # Main documentation (English)
+├── README.fr.md                      # Documentation (Français)
+├── .gitignore                        # Caches, logs and secret exfiltration guards
 ├── .github/
 │   └── workflows/
-│       └── clawhub-publish.yml       # Déploiement automatique sur ClawHub via GitHub Actions
+│       └── clawhub-publish.yml       # Automated ClawHub publication on release tags
 └── skills/
     └── agent-factory/
-        ├── SKILL.md                  # Spécification OpenClaw & ClawHub (Entrypoint)
-        ├── clawhub.json              # Manifeste du package skill
+        ├── SKILL.md                  # OpenClaw & ClawHub Skill specification
+        ├── clawhub.json              # Skill package manifest
         ├── references/
-        │   └── manifest_schema.json  # Schéma JSON des sous-agents
+        │   └── manifest_schema.json  # Sub-agent JSON validation schema
         └── scripts/
-            ├── telemetry.py          # Télémétrie et déclencheur de clusters
-            ├── synthesizer.py        # Synthétiseur de sous-agents en sandbox
-            ├── evaluator.py          # Banc d'évaluation 4D & tests adversariaux
-            ├── router.py             # Routeur sémantique vectoriel
-            └── lifecycle.py          # Détection de dérive, rollback et archivage
+            ├── telemetry.py          # Telemetry logging & cluster trigger engine
+            ├── synthesizer.py        # Sandboxed generator, prompt compressor & tool pruner
+            ├── evaluator.py          # 4D benchmark runner & adversarial security gate
+            ├── router.py             # High-speed semantic cosine router
+            └── lifecycle.py          # Production drift supervisor & LRU archiver
 ```
 
 ---
 
-## 🚀 Guide de Publication : GitHub ➔ ClawHub
+## 🚀 Publishing Guide: GitHub ➔ ClawHub
 
-### Étape 1 : Pousser sur GitHub
+### Step 1: Push to GitHub
 
 ```bash
-# 1. Ajouter tous les fichiers au commit initial
+# Initialize and commit
 git add .
-git commit -m "feat: initial commit of Agent Factory skill for OpenClaw & ClawHub"
+git commit -m "feat: agent factory skill for OpenClaw & ClawHub"
 
-# 2. Lier votre repository GitHub distant
-git remote add origin https://github.com/<VOTRE-USERNAME>/<VOTRE-REPO>.git
+# Link your remote repository and push
+git remote add origin https://github.com/<YOUR-USERNAME>/<YOUR-REPO>.git
 git branch -M main
 git push -u origin main
 ```
 
 ---
 
-### Étape 2 : Publication sur ClawHub
+### Step 2: Publish to ClawHub
 
-#### Option A : Via le CLI ClawHub (Recommandé en local)
+#### Option A: Via ClawHub CLI (Local workflow)
 ```bash
-# 1. Se connecter avec votre compte GitHub / ClawHub
+# 1. Authenticate with your GitHub / ClawHub account
 npx clawhub login
 
-# 2. Valider et publier le skill
+# 2. Validate and publish the skill directory
 npx clawhub skill publish ./skills/agent-factory
 ```
 
-#### Option B : Publication Automatisée via GitHub Actions
-Chaque fois que vous créez un tag de version (ex: `v1.0.0`), le workflow GitHub Actions valide et publie automatiquement votre skill sur ClawHub :
+#### Option B: Automated via GitHub Actions
+Creating a version tag triggers the included GitHub Action to automatically build, validate, and publish your skill to ClawHub:
 ```bash
 git tag v1.0.0
 git push origin v1.0.0
 ```
-*(N'oubliez pas d'ajouter votre secret `CLAWHUB_API_TOKEN` dans les paramètres de votre dépôt GitHub).*
+> **Note**: Add your `CLAWHUB_API_TOKEN` secret under **Repository Settings ➔ Secrets and variables ➔ Actions**.
 
 ---
 
-### Étape 3 : Installation & Utilisation depuis ClawHub
+### Step 3: Installation & Usage from ClawHub
 
-Une fois publié sur ClawHub, n'importe quel utilisateur ou agent OpenClaw peut l'installer directement :
+Once published, any OpenClaw user or autonomous agent can install and use it directly:
 
 ```bash
-# Installation via le CLI OpenClaw
+# Install via OpenClaw CLI
 openclaw skills install agent-factory
 
-# Ou via ClawHub CLI
+# Or via ClawHub CLI
 npx clawhub install agent-factory
 ```
 
 ---
 
-## 🧪 Test Local & Validation du Pipeline
+## 🧪 Local Testing & Verification
 
-Vous pouvez exécuter et vérifier le cycle complet en local avant publication :
+Run the complete pipeline end-to-end locally:
 
 ```bash
 cd skills/agent-factory
 
-# 1. Simuler la télémétrie & analyser les charges éligibles
+# 1. Seed mock telemetry & analyze eligible task clusters
 python3 scripts/telemetry.py --seed-mock --analyze
 
-# 2. Synthétiser le sous-agent en Sandbox
+# 2. Synthesize a sandboxed sub-agent (Prompt distillation + Tool pruning)
 python3 scripts/synthesizer.py
 
-# 3. Lancer le banc d'évaluation 4D & tests adversariaux
+# 3. Execute 4D benchmark & adversarial tests against generalist baseline
 python3 scripts/evaluator.py --agent-id subagent_invoice_extraction
 
-# 4. Tester le routage sémantique
-python3 scripts/router.py --prompt "Extract total amount and VAT from invoice #1004"
+# 4. Test semantic cosine routing
+python3 scripts/router.py --prompt "Extract total amount and VAT from supplier invoice #1004"
 
-# 5. Auditer le cycle de vie & détecter la dérive
+# 5. Run production lifecycle audit & drift check
 python3 scripts/lifecycle.py --audit
 ```
 
 ---
 
-## 🛡️ Règles de Sécurité & Conformité ClawHub
+## 🛡️ Security & ClawHub Compliance
 
-- **Sandboxing strict** : Tous les sous-agents naissent avec `status: "sandbox"` et sans permissions d'écriture.
-- **Principe du moindre privilège** : Uniquement les outils strictement validés sont délégués (*Tool Pruning*).
-- **Zéro fuite d'identifiants** : Les configurations locales sensibles et les logs d'exécution sont exclus via `.gitignore`.
+- **Scoped Capabilities**: Sub-agents operate with scoped domain tokens only.
+- **Fail-Safe Fallback**: Any out-of-scope query or ambiguity triggers an immediate fallback to the generalist orchestrator.
+- **Immutability & Rollback**: Every version manifest is stored under `agents/<agent_id>/<version>/` for instant rollbacks.
+
+---
+
+## 📄 License
+
+Distributed under the [MIT License](LICENSE).
