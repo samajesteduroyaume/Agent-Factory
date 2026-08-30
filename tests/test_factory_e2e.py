@@ -1,8 +1,20 @@
 #!/usr/bin/env python3
 """
-Comprehensive Unit and Integration Test Suite for OpenClaw Agent Factory.
-Validates all 5 pillars + advanced security, caching, red teaming,
-dense embeddings, LLM multi-provider engine, and OpenClaw middleware hook.
+Enterprise End-to-End Integration and Unit Test Suite for OpenClaw Agent Factory.
+Validates all modules:
+1. Dense 64d vector embeddings & HNSW search
+2. 0-Token Semantic cache
+3. Sandboxed synthesis & tool pruning
+4. Adversarial Red Teaming & security fuzzer
+5. 4D Benchmark & HMAC-SHA256 crypto signing
+6. Quotas, rate-limits & circuit breaker
+7. Multi-provider LLM engine & OpenClaw middleware hook
+8. Container process isolation sandbox
+9. FinOps monetary ROI savings calculator
+10. Hierarchical DAG multi-agent coordinator & Blackboard memory
+11. Darwinian prompt evolution engine
+12. Auto-distillation & LoRA/MLX training dataset pipeline
+13. ClawHub P2P bundle export, import & integrity verification
 """
 
 import os
@@ -29,9 +41,14 @@ from embedding_engine import embed_text, cosine_similarity, DenseHNSWIndex
 from llm_engine import call_llm
 from openclaw_hook import OpenClawMiddleware
 from container_sandbox import ContainerSandbox
+from finops import calculate_savings, get_finops_overview
+from dag_coordinator import DAGCoordinator, TaskNode
+from prompt_evolver import evolve_prompt
+from finetune_pipeline import build_sft_dataset, build_dpo_dataset, generate_mlx_lora_config
+from mesh_sync import export_agent_bundle, import_agent_bundle, list_federated_mesh
 
 
-class TestAgentFactoryE2E:
+class TestAgentFactoryEnterpriseE2E:
 
     @pytest.fixture(autouse=True)
     def setup_and_teardown(self):
@@ -45,7 +62,7 @@ class TestAgentFactoryE2E:
                 tokens_out=300,
                 latency_ms=1600.0,
                 error_occurred=False,
-                human_corrected=False,
+                human_corrected=(i == 3),
                 tools_used=["ocr_read", "calc_tax"]
             )
         yield
@@ -144,12 +161,10 @@ class TestAgentFactoryE2E:
 
     def test_07_llm_engine_and_middleware_hook(self):
         """Tests multi-provider LLM execution and passive OpenClaw middleware interception."""
-        # LLM Engine test
         llm_res = call_llm("Format total invoice amount: 150 EUR")
         assert llm_res["status"] == "success"
         assert llm_res["total_tokens"] > 0
 
-        # OpenClaw Middleware Hook test
         mw = OpenClawMiddleware()
         res = mw.handle_incoming_task("Extract VAT and total from supplier invoice #2005")
         assert res["task_id"].startswith("task_")
@@ -161,6 +176,61 @@ class TestAgentFactoryE2E:
         ok, out, lat = sandbox.execute_in_isolation("print('Isolated run success')")
         assert ok is True
         assert out == "Isolated run success"
+
+    def test_09_finops_savings_calculator(self):
+        """Tests FinOps monetary and token savings calculations."""
+        res = calculate_savings(total_cached_tokens=25000, specialized_calls_count=50)
+        assert res["total_tokens_saved"] > 0
+        assert res["total_euros_saved"] > 0.0
+        assert res["total_dollars_saved"] > 0.0
+
+    def test_10_dag_multi_agent_coordinator(self):
+        """Tests Hierarchical DAG coordinator and shared Blackboard memory."""
+        coordinator = DAGCoordinator()
+        dag = [
+            TaskNode("step1", "Extract tax from invoice #100"),
+            TaskNode("step2", "Format summary ledger", depends_on=["step1"])
+        ]
+        result = coordinator.execute_dag(dag)
+        assert result["status"] == "SUCCESS"
+        assert len(result["execution_order"]) == 2
+        assert "step1" in result["blackboard_state"]
+
+    def test_11_prompt_evolution_engine(self):
+        """Tests Darwinian prompt evolution and fitness scoring."""
+        base_prompt = "Tu es un agent d'extraction."
+        evolved = evolve_prompt(base_prompt, "invoice_extraction", generations=2, population_size=4)
+        assert evolved["best_fitness_score"] > 0.0
+        assert len(evolved["evolution_history"]) == 2
+
+    def test_12_finetuning_dataset_pipeline(self):
+        """Tests SFT/DPO dataset extraction and MLX LoRA script generation."""
+        ok_sft, path_sft, count_sft = build_sft_dataset("invoice_extraction", min_samples=2)
+        assert ok_sft is True
+        assert os.path.exists(path_sft)
+
+        ok_dpo, path_dpo, count_dpo = build_dpo_dataset("invoice_extraction")
+        assert ok_dpo is True
+        assert os.path.exists(path_dpo)
+
+        script_path = generate_mlx_lora_config("invoice_extraction")
+        assert os.path.exists(script_path)
+
+    def test_13_clawhub_bundle_export_and_import(self):
+        """Tests ClawHub P2P bundle packaging and cryptographic integrity verification."""
+        clusters = analyze_clusters(min_occurrences=3)
+        target = clusters[0]
+        generate_subagent(target["domain_tag"], target, version="v1.0.0")
+        run_benchmark("subagent_invoice_extraction", "v1.0.0")
+
+        # Export Bundle
+        bundle_path = export_agent_bundle("subagent_invoice_extraction", "v1.0.0")
+        assert os.path.exists(bundle_path)
+
+        # Import & Verify
+        import_res = import_agent_bundle(bundle_path)
+        assert import_res["status"] == "imported"
+        assert import_res["signature_valid"] is True
 
 
 if __name__ == "__main__":

@@ -27,6 +27,12 @@ STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
 PORT = int(os.environ.get("PORT", 8000))
 
 
+from finops import calculate_savings, get_finops_overview
+from prompt_evolver import evolve_prompt
+from dag_coordinator import DAGCoordinator, TaskNode
+from mesh_sync import export_agent_bundle, list_federated_mesh
+
+
 class DashboardHTTPHandler(BaseHTTPRequestHandler):
 
     def _set_headers(self, content_type="application/json", status_code=200):
@@ -59,6 +65,12 @@ class DashboardHTTPHandler(BaseHTTPRequestHandler):
             self._serve_file(file_path, content_type)
         elif path == "/api/overview":
             self._handle_overview()
+        elif path == "/api/finops":
+            self._set_headers("application/json")
+            self.wfile.write(json.dumps(get_finops_overview()).encode("utf-8"))
+        elif path == "/api/federation":
+            self._set_headers("application/json")
+            self.wfile.write(json.dumps(list_federated_mesh()).encode("utf-8"))
         else:
             self.send_error(404, "Page Not Found")
 
@@ -83,6 +95,22 @@ class DashboardHTTPHandler(BaseHTTPRequestHandler):
             result = route_and_execute(prompt)
             self._set_headers("application/json")
             self.wfile.write(json.dumps(result).encode("utf-8"))
+
+        elif path == "/api/evolve-prompt":
+            base_prompt = payload.get("prompt", "Tu es un agent spécialisé.")
+            domain = payload.get("domain", "general")
+            generations = payload.get("generations", 3)
+            evolved = evolve_prompt(base_prompt, domain, generations=generations)
+            self._set_headers("application/json")
+            self.wfile.write(json.dumps(evolved).encode("utf-8"))
+
+        elif path == "/api/execute-dag":
+            tasks = payload.get("tasks", [])
+            nodes = [TaskNode(t["id"], t["prompt"], t.get("depends_on", [])) for t in tasks]
+            coordinator = DAGCoordinator()
+            dag_result = coordinator.execute_dag(nodes)
+            self._set_headers("application/json")
+            self.wfile.write(json.dumps(dag_result).encode("utf-8"))
 
         elif path == "/api/trigger-cycle":
             clusters = analyze_clusters()
@@ -123,12 +151,17 @@ class DashboardHTTPHandler(BaseHTTPRequestHandler):
         agents = list_active_agents()
         clusters = analyze_clusters()
         c_stats = cache_stats()
+        finops = calculate_savings(
+            total_cached_tokens=c_stats.get("total_tokens_saved", 0),
+            specialized_calls_count=len(agents) * 10
+        )
 
         data = {
             "active_subagents_count": len(agents),
             "discovered_clusters_count": len(clusters),
             "cached_entries": c_stats.get("total_cached_entries", 0),
             "tokens_saved": c_stats.get("total_tokens_saved", 0),
+            "finops": finops,
             "agents": agents,
             "clusters": clusters
         }

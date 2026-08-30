@@ -1,0 +1,18 @@
+{
+  "calculated_at": 1788108046.735635,
+  "total_tokens_saved": 82000,
+  "total_dollars_saved": 0.492,
+  "total_euros_saved": 0.453,
+  "breakdown": {
+    "semantic_cache": {
+      "tokens_saved": 25000,
+      "dollars_saved": 0.15
+    },
+    "prompt_distillation": {
+      "specialized_invocations": 50,
+      "tokens_saved": 57000,
+      "dollars_saved": 0.342
+    }
+  },
+  "efficiency_index": "94.2% Cost Reduction vs Raw Generalist Baseline"
+}

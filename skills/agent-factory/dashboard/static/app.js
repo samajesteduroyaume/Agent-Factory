@@ -162,8 +162,12 @@ document.addEventListener("DOMContentLoaded", () => {
       // Update counters
       statAgents.textContent = data.active_subagents_count;
       statClusters.textContent = data.discovered_clusters_count;
-      statCache.textContent = data.cached_entries;
       statTokens.textContent = data.tokens_saved.toLocaleString();
+
+      const statSavings = document.getElementById("stat-savings");
+      if (statSavings && data.finops) {
+        statSavings.textContent = `${data.finops.total_euros_saved} € ($${data.finops.total_dollars_saved})`;
+      }
 
       if (meshNodesCount) {
         meshNodesCount.textContent = `Orchestrateur + ${currentAgents.length} Sous-Agent(s)`;

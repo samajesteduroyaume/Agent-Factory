@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OpenClaw • Usine à Sous-Agents Dashboard</title>
+  <title>OpenClaw • Usine à Sous-Agents Enterprise Dashboard</title>
   <link rel="stylesheet" href="/static/style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,8 +16,8 @@
       <div class="logo-area">
         <div class="logo-badge">⚡</div>
         <div>
-          <h1>OpenClaw <span>Agent Factory</span></h1>
-          <p class="subtitle">Mesh Multi-Agents Auto-Évolutif & Routage Sémantique</p>
+          <h1>OpenClaw <span>Agent Factory Enterprise</span></h1>
+          <p class="subtitle">Mesh Multi-Agents Auto-Évolutif, DAG Orchestration & FinOps</p>
         </div>
       </div>
       <div class="header-actions">
@@ -30,7 +30,7 @@
       </div>
     </header>
 
-    <!-- Stat Cards -->
+    <!-- Stat Cards with FinOps Monetary Savings -->
     <section class="stats-grid">
       <div class="card stat-card">
         <div class="stat-icon icon-cyan">🤖</div>
@@ -49,15 +49,15 @@
       <div class="card stat-card">
         <div class="stat-icon icon-green">⚡</div>
         <div>
-          <div class="stat-label">Entrées Cache Sémantique</div>
-          <div class="stat-val" id="stat-cache">--</div>
+          <div class="stat-label">Tokens Économisés</div>
+          <div class="stat-val" id="stat-tokens">--</div>
         </div>
       </div>
       <div class="card stat-card">
-        <div class="stat-icon icon-gold">💎</div>
+        <div class="stat-icon icon-gold">💰</div>
         <div>
-          <div class="stat-label">Tokens Économisés</div>
-          <div class="stat-val" id="stat-tokens">--</div>
+          <div class="stat-label">Économies FinOps (€ / $)</div>
+          <div class="stat-val" id="stat-savings">0.00 €</div>
         </div>
       </div>
     </section>
@@ -65,11 +65,11 @@
     <!-- Interactive Mesh Topology Canvas -->
     <section class="card mesh-canvas-card">
       <div class="panel-header">
-        <h2>🕸️ Topologie Réseau du Mesh en Temps Réel</h2>
-        <span class="badge badge-info" id="mesh-nodes-count">Orchestrateur Connecté</span>
+        <h2>🕸️ Topologie Réseau du Mesh & Graphe en Direct</h2>
+        <span class="badge badge-info" id="mesh-nodes-count">Orchestrateur Prêt</span>
       </div>
       <div class="canvas-wrapper">
-        <canvas id="mesh-canvas" width="1200" height="280"></canvas>
+        <canvas id="mesh-canvas" width="1200" height="260"></canvas>
       </div>
     </section>
 
@@ -99,7 +99,7 @@
         </div>
       </div>
 
-      <!-- Right Column: Interactive Console -->
+      <!-- Right Column: Interactive Multi-Tool Console -->
       <div class="right-col">
         <div class="card panel test-panel">
           <div class="panel-header">
